@@ -1,7 +1,8 @@
 import { promises as fs } from "node:fs";
 import path from "node:path";
 import { connection } from "next/server";
-import { resolveContentDay } from "./content-day";
+import { getCurrentDay, resolveContentDay } from "./content-day";
+import { publishedDaysThrough } from "./content-day-shared";
 import { isTopicValue, type TopicValue } from "./topics";
 
 export type StorySource = {
@@ -192,21 +193,38 @@ export async function getAllStories(
   return results;
 }
 
-export async function getStory(id: string, dayOverride?: string) {
-  await connection();
-  const day = await resolveContentDay(dayOverride);
+async function findStoryInDay(id: string, day: string) {
   const files = await collectJsonFiles(path.join(process.cwd(), "stories", day));
-
   for (const file of files) {
     try {
       const raw = await readJsonCached(file) as StoryFile;
       const categoryName = path.basename(path.dirname(file));
       const candidateId = raw.id?.trim() || `${categoryName}-${path.parse(file).name}`;
-      if (candidateId !== id) continue;
-      return { day, story: await hydrateStory(file) };
+      if (candidateId === id) return await hydrateStory(file);
     } catch (error) {
       console.error(`Skipping malformed story file ${file}:`, error);
     }
+  }
+  return null;
+}
+
+export async function getStory(id: string, dayOverride?: string) {
+  await connection();
+  const day = await resolveContentDay(dayOverride);
+  const story = await findStoryInDay(id, day);
+  if (story) return { day, story };
+
+  let entries;
+  try {
+    entries = await fs.readdir(path.join(process.cwd(), "stories"), { withFileTypes: true });
+  } catch {
+    return { day, story: null };
+  }
+  const dayNames = entries.filter((entry) => entry.isDirectory()).map((entry) => entry.name);
+  for (const archiveDay of publishedDaysThrough(dayNames, await getCurrentDay())) {
+    if (archiveDay === day) continue;
+    const archived = await findStoryInDay(id, archiveDay);
+    if (archived) return { day: archiveDay, story: archived };
   }
 
   return { day, story: null };
