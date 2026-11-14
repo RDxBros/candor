@@ -1,12 +1,12 @@
 .playRoot {
-  --play-ground: #f2f2f0;
-  --play-ink: #111111;
-  --play-card: #ffffff;
-  --play-reward: #d7ff3f;
-  --play-left: #22d3c5;
-  --play-center: #b9a6ff;
-  --play-right: #ffb224;
-  --play-muted: #3d3d3b;
+  --play-ground: var(--candor-ground);
+  --play-ink: var(--candor-ink);
+  --play-card: var(--candor-card);
+  --play-reward: var(--candor-reward);
+  --play-left: var(--candor-lean-left);
+  --play-center: var(--candor-lean-center);
+  --play-right: var(--candor-lean-right);
+  --play-muted: var(--candor-secondary);
   min-height: 100vh;
   min-height: 100svh;
   min-height: 100dvh;

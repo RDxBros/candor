@@ -1,9 +1,20 @@
 import type { Metadata, Viewport } from "next";
+import { Bricolage_Grotesque } from "next/font/google";
 import { PwaRegister } from "../components/pwa-register";
 import { AnonymousUserBootstrap } from "../components/anonymous-user-bootstrap";
 import { RouteInstallPrompt } from "../components/route-install-prompt";
 import { AnalyticsBootstrap } from "../components/analytics-bootstrap";
+import "./design-tokens.css";
 import "./globals.css";
+
+const bricolage = Bricolage_Grotesque({
+  subsets: ["latin"],
+  weight: "variable",
+  axes: ["opsz"],
+  variable: "--font-play",
+  fallback: ["Arial Rounded MT Bold", "Trebuchet MS", "Arial"],
+  display: "swap"
+});
 
 export const metadata: Metadata = {
   title: "Candor",
@@ -34,7 +45,7 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="en" suppressHydrationWarning>
-      <body>
+      <body className={bricolage.variable}>
         <a className="skip-link" href="#main-content">Skip to content</a>
         <AnonymousUserBootstrap />
         <AnalyticsBootstrap />
