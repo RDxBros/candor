@@ -26,8 +26,17 @@ export function InstallPrompt() {
     platform.current = ios ? "ios" : android ? "android" : null;
     if (!platform.current) return;
     let timer: number | undefined;
+    let waits = 0;
     const show = (next: PromptMode) => {
       if (localStorage.getItem(STORAGE_KEYS.installPromptSeen)) return;
+      // The story-completed moment can also raise the game invite. Never stack two
+      // dialogs: wait for the one on screen to close, then take its place.
+      if (document.querySelector(".modal-backdrop")) {
+        if (waits >= 12) return;
+        waits += 1;
+        timer = window.setTimeout(() => show(next), 700);
+        return;
+      }
       setMode(next);
       track("install_prompt_shown", { platform: next === "ios" ? "ios" : "android" });
     };
