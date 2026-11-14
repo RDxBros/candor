@@ -61,7 +61,7 @@ export function DesignDialogShell({ children, labelId, descriptionId, onDismiss,
   onDismiss: () => void;
   kind?: "sheet" | "modal";
 }) {
-  return <Modal labelId={labelId} descriptionId={descriptionId} onDismiss={onDismiss} className={`${styles.dialog} ${kind === "sheet" ? styles.sheet : styles.modal}`}>
+  return <Modal labelId={labelId} descriptionId={descriptionId} onDismiss={onDismiss} className={`${styles.dialog} ${kind === "sheet" ? styles.sheet : styles.modal}`} backdropClassName={kind === "modal" ? styles.centerBackdrop : ""}>
     {children}
   </Modal>;
 }

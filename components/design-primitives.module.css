@@ -23,4 +23,5 @@
 .dialog { width: min(100%, 430px); padding: 20px; color: var(--candor-ink); background: var(--candor-card); border: 3px solid var(--candor-ink); }
 .sheet { border-radius: 22px 22px 0 0; box-shadow: 0 -5px 0 var(--candor-reward); }
 .modal { border-radius: 22px; box-shadow: 6px 6px 0 var(--candor-ink); }
+.centerBackdrop { align-items: center; }
 @media (prefers-reduced-motion: reduce) { .button, .interactiveCard { transition: none; } .button:not(:disabled):hover, .button[data-preview-state="hover"], .interactiveCard:not(:disabled):hover, .interactiveCard[data-preview-state="hover"] { transform: none; } }

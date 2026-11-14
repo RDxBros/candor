@@ -11,7 +11,7 @@ const states = ["rest", "hover", "pressed", "focus", "disabled"] as const;
 
 function Frame({ width }: { width: 320 | 390 }) {
   const [dialog, setDialog] = useState<"sheet" | "modal" | null>(null);
-  return <section className={styles.frame} style={{ width }} aria-label={`${width}px design preview`}>
+  return <section className={styles.frame} data-width={width} style={{ width }} aria-label={`${width}px design preview`}>
     <DesignHeader actions={<DesignStreakPill days={2} />} />
     <DesignKicker>Today&apos;s drop</DesignKicker>
     <DesignHeading>Spot the Lean</DesignHeading>

@@ -13,4 +13,6 @@
 .stateRow > button:last-of-type { grid-column: 1 / -1; }
 .dialogActions { display: grid; gap: 10px; }
 .dialogHeading { margin: 8px 0; }
-@media (max-width: 380px) { .page { padding: 0; } .intro { padding: 20px; } .frames { gap: 12px; } }
+@media (max-width: 430px) { .page { padding: 0; } .intro { padding: 20px; } .frames { gap: 0; } .frame { border-left: 0; border-right: 0; } }
+@media (max-width: 349px) { .frame[data-width="390"] { display: none; } }
+@media (min-width: 350px) and (max-width: 430px) { .frame[data-width="320"] { display: none; } }

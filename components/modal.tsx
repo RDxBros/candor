@@ -2,11 +2,12 @@
 
 import { useEffect, useRef } from "react";
 
-export function Modal({ children, labelId, descriptionId, className = "", onDismiss }: {
+export function Modal({ children, labelId, descriptionId, className = "", backdropClassName = "", onDismiss }: {
   children: React.ReactNode;
   labelId: string;
   descriptionId?: string;
   className?: string;
+  backdropClassName?: string;
   onDismiss?: () => void;
 }) {
   const panelRef = useRef<HTMLElement>(null);
@@ -39,7 +40,7 @@ export function Modal({ children, labelId, descriptionId, className = "", onDism
   }, [onDismiss]);
 
   return (
-    <div className="modal-backdrop t-modal-backdrop" role="presentation" onPointerDown={(event) => {
+    <div className={`modal-backdrop t-modal-backdrop ${backdropClassName}`} role="presentation" onPointerDown={(event) => {
       if (event.target === event.currentTarget) onDismiss?.();
     }}>
       <section className={`t-modal ${className}`} ref={panelRef} role="dialog" aria-modal="true"

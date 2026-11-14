@@ -9,5 +9,8 @@
   --candor-lean-left: #22d3c5;
   --candor-lean-center: #b9a6ff;
   --candor-lean-right: #ffb224;
+}
+
+body {
   --candor-font: var(--font-play), "Arial Rounded MT Bold", "Trebuchet MS", Arial, sans-serif;
 }
