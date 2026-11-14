@@ -13,12 +13,12 @@ import { playFeedbackStorageKey, type PlayFeedbackReason } from "../../lib/play-
 import { PlayFeedbackSheet } from "./play-feedback-sheet";
 import { Modal } from "../../components/modal";
 import {
-  applyPlayAnswer, buildPlayShareText, consecutivePlayStreak, daysBetween, formatPlayCountdown,
+  buildPlayShareText, consecutivePlayStreak, daysBetween, formatPlayCountdown, lockPlayRound, recordPlayChoice,
   initialPlayScreen, normalizeStoredRound, playResultMarks, playRoundStorageKey, playStreakLabel, type PlayStoredRound
 } from "../../lib/play-client";
 import styles from "./play.module.css";
 
-type Screen = "landing" | "round" | "reveal" | "result";
+type Screen = "landing" | "round" | "review" | "reveal" | "result";
 type Drag = { active: boolean; x: number; y: number; pointerId: number | null; startX: number; startY: number };
 type PlayEventBase = { round: number; ref: string; is_returning: boolean; days_since_first_play: number };
 
@@ -92,6 +92,8 @@ export function DailyLeanGame({
   const [screen, setScreen] = useState<Screen>("landing");
   const [explanationIndex, setExplanationIndex] = useState(0);
   const [stored, setStored] = useState<PlayStoredRound>(EMPTY_STATE);
+  const [displayIndex, setDisplayIndex] = useState(0);
+  const [arrival, setArrival] = useState<"back" | "forward" | null>(null);
   const [ready, setReady] = useState(false);
   const [isReturning, setIsReturning] = useState(false);
   const [daysSinceFirstPlay, setDaysSinceFirstPlay] = useState(0);
@@ -108,6 +110,8 @@ export function DailyLeanGame({
   const [streakSaved, setStreakSaved] = useState(false);
   const [headlineOpen, setHeadlineOpen] = useState(false);
   const thresholdRef = useRef<Lean | null>(null);
+  const answerPendingRef = useRef(false);
+  const lockPendingRef = useRef(false);
   const eventBase = useMemo<PlayEventBase | null>(() => round && ready ? {
     round: round.round, ref: refSource, is_returning: isReturning, days_since_first_play: daysSinceFirstPlay
   } : null, [round, ready, refSource, isReturning, daysSinceFirstPlay]);
@@ -133,6 +137,7 @@ export function DailyLeanGame({
     try { restored = normalizeStoredRound(JSON.parse(localStorage.getItem(playRoundStorageKey(round.round)) ?? "null")); } catch { restored = null; }
     const state = restored ?? EMPTY_STATE;
     setStored(state);
+    setDisplayIndex(state.activeIndex ?? Math.min(state.answers.length, 2));
     setScreen(initialPlayScreen(state));
     const completed: number[] = [];
     for (let number = 1; number <= round.round; number += 1) {
@@ -152,6 +157,10 @@ export function DailyLeanGame({
 
   useEffect(() => {
     if (screen === "landing" && eventBase) track("play_landing_viewed", eventBase);
+  }, [screen, eventBase]);
+
+  useEffect(() => {
+    if (screen === "review" && eventBase) track("play_review_shown", { round: eventBase.round });
   }, [screen, eventBase]);
 
   useEffect(() => {
@@ -191,10 +200,14 @@ export function DailyLeanGame({
   }
 
   const choose = useCallback((lean: Lean) => {
-    if (!round || stored.completed || outgoingLean || stored.answers.length >= round.cards.length) return;
-    const card = round.cards[stored.answers.length];
-    const next = applyPlayAnswer(stored, lean, card.biasLabel);
+    if (!round || stored.completed || outgoingLean || answerPendingRef.current) return;
+    if (displayIndex > stored.answers.length) return;
+    answerPendingRef.current = true;
+    const changed = displayIndex < stored.answers.length && stored.answers[displayIndex] !== lean;
+    const next = recordPlayChoice(stored, displayIndex, lean);
+    if (next === stored) { answerPendingRef.current = false; return; }
     persist(next);
+    if (changed) track("play_answer_changed", { round: round.round, excerpt_index: displayIndex });
     setOutgoingLean(lean);
     setThresholdLean(lean);
     const delay = reducedMotion() ? 0 : 200;
@@ -202,13 +215,31 @@ export function DailyLeanGame({
       setOutgoingLean(null);
       setThresholdLean(null);
       setDrag({ active: false, x: 0, y: 0, pointerId: null, startX: 0, startY: 0 });
-      if (next.completed) {
-        setStreak((value) => value + 1);
-        if (eventBase) track("play_round_completed", { ...eventBase, score: next.score });
-        setScreen("result");
-      }
+      if (next.activeIndex === null) setScreen("review");
+      else { setDisplayIndex(next.activeIndex ?? 0); setArrival("forward"); }
+      answerPendingRef.current = false;
     }, delay);
-  }, [round, stored, outgoingLean, persist, eventBase]);
+  }, [round, stored, outgoingLean, displayIndex, persist]);
+
+  function editFromReview(index: number) {
+    if (stored.completed || index < 0 || index >= round!.cards.length) return;
+    persist({ ...stored, activeIndex: index });
+    setDisplayIndex(index);
+    setArrival("back");
+    setScreen("round");
+  }
+
+  function lockIn() {
+    if (!round || stored.completed || stored.answers.length !== round.cards.length || lockPendingRef.current) return;
+    lockPendingRef.current = true;
+    const locked = lockPlayRound(stored, round.cards.map((card) => card.biasLabel));
+    if (locked === stored) { lockPendingRef.current = false; return; }
+    persist(locked);
+    setStreak((value) => value + 1);
+    if (eventBase) track("play_round_completed", { ...eventBase, score: locked.score, changes_count: locked.changesCount ?? 0 });
+    setExplanationIndex(0);
+    transitionTo("reveal");
+  }
 
   function leanForDrag(x: number, y: number): Lean | null {
     if (y <= -SWIPE_THRESHOLD && Math.abs(y) > Math.abs(x) * 0.8) return "center";
@@ -275,7 +306,7 @@ export function DailyLeanGame({
 
   if (!ready) return <main id="main-content" className={styles.shell} aria-busy="true" />;
   if (comingSoon || !round) return <ComingSoon />;
-  const currentIndex = Math.min(stored.answers.length, round.cards.length - 1);
+  const currentIndex = Math.min(displayIndex, round.cards.length - 1);
   const current = round.cards[currentIndex];
   const cardStyle = {
     "--drag-x": `${drag.x}px`, "--drag-y": `${drag.y}px`, "--drag-rotate": `${Math.max(-12, Math.min(12, drag.x / 22))}deg`,
@@ -283,22 +314,25 @@ export function DailyLeanGame({
   } as CSSProperties;
 
   if (screen === "landing") return <Landing round={round} roundDateLabel={roundDateLabel} completed={stored.completed} onStart={startRound} exiting={screenExiting} onAbout={() => track("play_about_opened", { from: "landing" })} />;
-  if (screen === "round") return <><main id="main-content" className={`${styles.shell} ${styles.roundScreen}`}>
+  if (screen === "round") return <><main id="main-content" className={styles.shell + " " + styles.roundScreen}>
     <Header round={round.round} streak={streak} />
+    <span className={styles.screenReaderStatus} role="status" aria-live="polite">Excerpt {currentIndex + 1} of 3</span>
     <section className={styles.roundIntro}>
       <h1>Who wrote this?</h1>
-      <div className={styles.progress} aria-label={`${stored.answers.length + 1} of 3 excerpts`}>
+      <div className={styles.progress} aria-label={(currentIndex + 1) + " of 3 excerpts"}>
         {round.cards.map((card, index) => <span key={card.sourceId} data-filled={index < stored.answers.length} />)}
       </div>
       <button type="button" className={styles.storyPill} onClick={() => setHeadlineOpen(true)}
-        aria-haspopup="dialog" aria-expanded={headlineOpen} aria-label={`Read full story title: ${round.headline}`}>
+        aria-haspopup="dialog" aria-expanded={headlineOpen} aria-label={"Read full story title: " + round.headline}>
         <span>Story: {round.headline}</span><span aria-hidden="true">↗</span>
       </button>
     </section>
-    <section className={styles.cardStage} aria-label={`Excerpt ${stored.answers.length + 1} of 3`}>
+    <section className={styles.cardStage} aria-label={"Excerpt " + (currentIndex + 1) + " of 3"}>
       <div className={styles.stackCard} /><div className={styles.stackCard} />
       <article
+        key={round.round + "-" + currentIndex + "-" + arrival}
         className={styles.swipeCard}
+        data-arrival={arrival ?? undefined}
         data-dragging={drag.active}
         data-outgoing={outgoingLean ?? undefined}
         style={cardStyle}
@@ -313,12 +347,31 @@ export function DailyLeanGame({
       </article>
     </section>
     <div className={styles.leanButtons} aria-label="Choose the outlet lean">
-      {LEANS.map((lean) => <button key={lean} type="button" data-lean={lean} data-active={thresholdLean === lean} onClick={() => choose(lean)}><ArrowIcon direction={lean} /><span>{titleCase(lean)}</span></button>)}
+      {LEANS.map((lean) => <button key={lean} type="button" data-lean={lean}
+        data-active={thresholdLean === lean || (!thresholdLean && stored.answers[currentIndex] === lean)}
+        aria-pressed={stored.answers[currentIndex] === lean}
+        onClick={() => choose(lean)}><ArrowIcon direction={lean} /><span>{titleCase(lean)}</span></button>)}
     </div>
     <p className={styles.gestureHint}>Swipe the card or tap a button</p>
   </main>{headlineOpen ? <Modal labelId="play-story-heading" className={styles.headlineSheet} onDismiss={() => setHeadlineOpen(false)}>
     <div className={styles.feedbackTop}><h2 id="play-story-heading">{round.headline}</h2><button type="button" onClick={() => setHeadlineOpen(false)} aria-label="Close story title">×</button></div>
   </Modal> : null}</>;
+  if (screen === "review") return <main id="main-content" className={styles.shell + " " + styles.reviewScreen} data-screen-exiting={screenExiting}>
+    <Header round={round.round} streak={streak} />
+    <section className={styles.reviewIntro}>
+      <h1>Lock in your answers?</h1>
+    </section>
+    <div className={styles.reviewRows} aria-label="Your answers">
+      {round.cards.map((card, index) => <button key={card.sourceId} type="button" className={styles.reviewRow}
+        onClick={() => editFromReview(index)}
+        aria-label={"Edit excerpt " + (index + 1) + ", selected " + titleCase(stored.answers[index])}>
+        <span>Excerpt {index + 1}</span>
+        <span className={styles.reviewChip} data-lean={stored.answers[index]}>{titleCase(stored.answers[index])}</span>
+        <span aria-hidden="true">↗</span>
+      </button>)}
+    </div>
+    <button type="button" className={styles.primaryAction + " " + styles.reviewLock} onClick={lockIn}>Lock it in <span aria-hidden="true">→</span></button>
+  </main>;
   if (screen === "reveal") return <><Reveal round={round} stored={stored} index={explanationIndex} exiting={screenExiting}
     onNext={() => explanationIndex < round.cards.length - 1 ? setExplanationIndex(explanationIndex + 1) : transitionTo("result")}
     onResult={() => transitionTo("result")} feedbackSent={feedbackSubmitted.includes(explanationIndex)}
@@ -355,7 +408,7 @@ function Header({ round, streak }: { round: number; streak?: number }) {
 }
 
 function Landing({ round, roundDateLabel, completed, onStart, exiting, onAbout }: { round: PlayRound; roundDateLabel: string | null; completed: boolean; onStart: () => void; exiting: boolean; onAbout: () => void }) {
-  return <><main id="main-content" className={`${styles.shell} ${styles.landing}`} data-screen-exiting={exiting}>
+  return <main id="main-content" className={`${styles.shell} ${styles.landing}`} data-screen-exiting={exiting}>
     <Header round={round.round} />
     <section className={styles.hero}>
       <h1>Spot the Lean</h1>
@@ -373,10 +426,9 @@ function Landing({ round, roundDateLabel, completed, onStart, exiting, onAbout }
     <div className={styles.landingActions}>
       <button type="button" className={styles.primaryAction} onClick={onStart}><span>{completed ? "See your result" : "Play today’s round"}</span><span aria-hidden="true">→</span></button>
       <p className={styles.accountNote}>No account needed</p>
+      <Link className={styles.candorLink} href="/" onClick={onAbout}>What is Candor?</Link>
     </div>
-  </main>
-  <footer className={styles.landingFooter}><Link className={styles.candorLink} href="/" onClick={onAbout}>What is Candor?</Link></footer>
-  </>;
+  </main>;
 }
 
 function Reveal({ round, stored, index, onNext, onResult, exiting, feedbackSent, onDisagree }: {

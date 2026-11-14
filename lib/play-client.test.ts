@@ -1,12 +1,40 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
-import { applyPlayAnswer, buildPlayShareText, consecutivePlayStreak, formatPlayCountdown, initialPlayScreen, playResultMarks, playStreakLabel, sanitizePlayRef, type PlayStoredRound } from "./play-client.ts";
+import { lockPlayRound, normalizeStoredRound, recordPlayChoice, buildPlayShareText, consecutivePlayStreak, formatPlayCountdown, initialPlayScreen, playResultMarks, playStreakLabel, sanitizePlayRef, type PlayStoredRound } from "./play-client.ts";
 import { PLAY_FINAL_ROUND_MESSAGE, PLAY_SCORE_LINES } from "./play-copy.ts";
 
-test("a completed round is permanently locked on the device", () => {
-  const complete: PlayStoredRound = { answers: ["left", "center", "right"], completed: true, score: 3, completedAt: "2026-11-01T12:00:00Z" };
-  assert.equal(applyPlayAnswer(complete, "right", "left"), complete);
+test("review editing and lock-in keep scoring until the final commit", () => {
+  const correct = ["left", "center", "right"] as const;
+  const empty: PlayStoredRound = { answers: [], completed: false, score: 0 };
+  const first = recordPlayChoice(empty, 0, "left");
+  assert.deepEqual(first.answers, ["left"]);
+  assert.equal(first.activeIndex, 1);
+  assert.equal(first.score, 0);
+  const second = recordPlayChoice(first, 1, "right");
+  assert.equal(second.activeIndex, 2);
+  assert.equal(second.score, 0);
+  const revisit = { ...second, activeIndex: 0 };
+  assert.equal(revisit.answers[0], "left");
+  const changed = recordPlayChoice(revisit, 0, "center");
+  assert.deepEqual(changed.answers, ["center", "right"]);
+  assert.equal(changed.changesCount, 1);
+  assert.equal(changed.activeIndex, 2);
+  assert.equal(changed.completed, false);
+  const reviewed = recordPlayChoice(changed, 2, "right");
+  assert.equal(reviewed.activeIndex, null);
+  assert.equal(reviewed.score, 0);
+  assert.equal(initialPlayScreen(reviewed), "review");
+  const edited = recordPlayChoice({ ...reviewed, activeIndex: 1 }, 1, "center");
+  assert.deepEqual(edited.answers, ["center", "center", "right"]);
+  assert.equal(edited.changesCount, 2);
+  assert.equal(edited.activeIndex, null);
+  const locked = lockPlayRound(edited, [...correct], new Date("2026-11-07T12:00:00Z"));
+  assert.equal(locked.score, 2);
+  assert.equal(locked.completed, true);
+  assert.equal(initialPlayScreen(locked), "result");
+  assert.equal(recordPlayChoice(locked, 0, "left"), locked);
+  assert.equal(lockPlayRound(locked, [...correct]), locked);
 });
 
 test("share text is neutral and contains the share referral", () => {
@@ -55,7 +83,9 @@ test("countdown includes the next round number and ticks to the second", () => {
 
 test("a returning device opens its saved result instead of the landing", () => {
   assert.equal(initialPlayScreen({ answers: [], completed: false, score: 0 }), "landing");
-  assert.equal(initialPlayScreen({ answers: ["left"], completed: false, score: 1 }), "round");
+  assert.equal(initialPlayScreen({ answers: ["left"], completed: false, score: 0 }), "round");
+  assert.equal(initialPlayScreen({ answers: ["left", "center", "right"], completed: false, score: 0, activeIndex: null }), "review");
+  assert.equal(initialPlayScreen({ answers: ["left", "center", "right"], completed: false, score: 0, activeIndex: 1 }), "round");
   assert.equal(initialPlayScreen({ answers: ["left", "center", "right"], completed: true, score: 2 }), "result");
   const component = readFileSync("app/play/play-client.tsx", "utf8");
   assert.match(component, /if \(stored\.completed\) \{ setScreen\("result"\); return; \}/);
@@ -121,4 +151,33 @@ test("What is Candor appears only on the play landing and result screens", () =>
   assert.doesNotMatch(reveal, /What is Candor\?/);
   assert.match(result, />What is Candor\?<\/Link>/);
   assert.equal(component.match(/What is Candor\?/g)?.length, 2);
+});
+
+test("refresh restores the selected excerpt and all answers without pre-lock scoring", () => {
+  const state = recordPlayChoice(
+    recordPlayChoice({ answers: [], completed: false, score: 0 }, 0, "left"), 1, "center"
+  );
+  const returned = { ...state, activeIndex: 0 };
+  const restored = normalizeStoredRound(JSON.parse(JSON.stringify(returned)));
+  assert.deepEqual(restored?.answers, ["left", "center"]);
+  assert.equal(restored?.activeIndex, 0);
+  assert.equal(restored?.score, 0);
+  assert.equal(initialPlayScreen(restored!), "round");
+  const review = normalizeStoredRound(JSON.parse(JSON.stringify(recordPlayChoice(state, 2, "right"))));
+  assert.equal(initialPlayScreen(review!), "review");
+});
+
+test("round UI edits through review and completes only at lock-in", () => {
+  const component = readFileSync("app/play/play-client.tsx", "utf8");
+  assert.doesNotMatch(component, /goBack|onBack=|Back to previous excerpt|Ready to reveal\?/);
+  assert.match(component, /data-active=\{thresholdLean === lean \|\| \(!thresholdLean && stored\.answers\[currentIndex\] === lean\)\}/);
+  assert.match(component, /Excerpt \{currentIndex \+ 1\} of 3/);
+  assert.match(component, /if \(screen === "review"\)/);
+  assert.match(component, /onClick=\{\(\) => editFromReview\(index\)\}/);
+  assert.match(component, /onClick=\{lockIn\}>Lock it in/);
+  const styles = readFileSync("app/play/play.module.css", "utf8");
+  assert.match(styles, /\.reviewIntro h1 \{[^}]*white-space: nowrap/);
+  assert.equal(component.match(/track\("play_round_completed"/g)?.length, 1);
+  const choice = component.slice(component.indexOf("const choose ="), component.indexOf("function editFromReview("));
+  assert.doesNotMatch(choice, /setStreak|play_round_completed|lockPlayRound/);
 });

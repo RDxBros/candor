@@ -4,7 +4,7 @@ export const ANALYTICS_EVENT_NAMES = [
   "game_started", "game_completed", "badge_earned", "comment_posted", "comment_flagged",
   "install_prompt_shown", "reminder_toggled", "reminder_sent", "reminder_opened", "error_shown", "app_backgrounded",
   "play_landing_viewed", "play_round_started", "play_round_completed", "play_share_tapped", "play_full_app_tapped",
-  "play_disagree_opened", "play_disagree_submitted", "play_intent_answered", "play_about_opened"
+  "play_disagree_opened", "play_disagree_submitted", "play_intent_answered", "play_about_opened", "play_answer_changed", "play_review_shown"
 ] as const;
 
 export type AnalyticsEventName = typeof ANALYTICS_EVENT_NAMES[number];
@@ -48,13 +48,15 @@ export const ANALYTICS_SCHEMAS: Record<AnalyticsEventName, Schema> = {
   app_backgrounded: { active_ms: required(integer(86_400_000)) },
   play_landing_viewed: { ...playBase },
   play_round_started: { ...playBase },
-  play_round_completed: { ...playBase, score: required(integer(3)) },
+  play_round_completed: { ...playBase, score: required(integer(3)), changes_count: integer(10_000) },
   play_share_tapped: { ...playBase, method: required(oneOf("native", "clipboard")) },
   play_full_app_tapped: { ...playBase },
   play_disagree_opened: { round: required(integer(10_000)), excerpt_index: required(integer(2)) },
   play_disagree_submitted: { round: required(integer(10_000)), excerpt_index: required(integer(2)), reason: required(oneOf("different_lean", "unrepresentative_excerpt", "other")) },
   play_intent_answered: { round: required(integer(10_000)), answer: required(oneOf("yes", "maybe", "no")) },
-  play_about_opened: { from: required(oneOf("landing", "result")) }
+  play_about_opened: { from: required(oneOf("landing", "result")) },
+  play_answer_changed: { round: required(integer(10_000)), excerpt_index: required(integer(2)) },
+  play_review_shown: { round: required(integer(10_000)) }
 };
 
 export type AnalyticsValidationMode = "strict" | "sanitize";

@@ -184,12 +184,6 @@
 .primaryAction:active { transform: translate(3px, 3px); box-shadow: 2px 2px 0 var(--play-left); }
 .primaryAction > span:last-child { transition: transform 160ms ease-out; }
 .landingActions { margin-top: auto; display: grid; gap: 8px; }
-.landingFooter {
-  width: min(100%, 430px);
-  margin: 0 auto;
-  padding: 4px 20px max(20px, env(safe-area-inset-bottom));
-  background: var(--play-ground);
-}
 .accountNote {
   margin: 0;
   color: var(--play-muted);
@@ -497,6 +491,102 @@
 @keyframes fan-card-float { 0%, 100% { transform: translateY(0) rotate(-9deg); } 50% { transform: translateY(-3px) rotate(-8.4deg); } }
 @keyframes round-badge-float { 0%, 100% { transform: translateY(0) rotate(10deg); } 50% { transform: translateY(-2px) rotate(9deg); } }
 
+.screenReaderStatus {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.swipeCard[data-arrival="back"]:not([data-outgoing]) { animation: card-enter-left 180ms ease-out both; }
+.swipeCard[data-arrival="forward"]:not([data-outgoing]) { animation: card-enter-right 180ms ease-out both; }
+.swipeCard[data-arrival][data-dragging="true"] { animation: none; }
+@keyframes card-enter-left { from { opacity: .65; transform: translateX(-24px); } to { opacity: 1; transform: translateX(0); } }
+@keyframes card-enter-right { from { opacity: .65; transform: translateX(24px); } to { opacity: 1; transform: translateX(0); } }
+
+.reviewScreen { gap: 18px; min-height: 100vh; min-height: 100svh; min-height: 100dvh; }
+.reviewIntro { margin-top: clamp(12px, 3dvh, 28px); }
+.reviewIntro h1 {
+  margin: 0;
+  font-family: var(--font-play), "Arial Rounded MT Bold", "Trebuchet MS", Arial, sans-serif;
+  font-size: clamp(1.45rem, 6.5vw, 2rem);
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: -.05em;
+  white-space: nowrap;
+}
+.reviewRows { display: grid; gap: 12px; margin-top: 8px; }
+.reviewRow {
+  width: 100%;
+  min-height: 72px;
+  padding: 10px 13px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  border: 3px solid var(--play-ink);
+  border-radius: 15px;
+  color: var(--play-ink);
+  background: var(--play-card);
+  box-shadow: 4px 4px 0 var(--play-ink);
+  font-size: 16px;
+  font-weight: 800;
+  text-align: left;
+  cursor: pointer;
+}
+.reviewRow > span:first-child { min-width: 0; }
+.reviewRow > span:last-child { flex: none; font-size: 20px; }
+.reviewChip {
+  margin-left: auto;
+  padding: 6px 10px;
+  border: 2px solid var(--play-ink);
+  border-radius: 9px;
+  background: var(--play-left);
+  font-size: 14px;
+  white-space: nowrap;
+}
+.reviewChip[data-lean="center"] { background: var(--play-center); }
+.reviewChip[data-lean="right"] { background: var(--play-right); }
+.reviewLock { margin-top: auto; white-space: nowrap; }
+@media (min-width: 900px) {
+  .shell.landing {
+    width: min(100%, 720px);
+    padding: 32px 52px 32px;
+    gap: clamp(16px, 2dvh, 26px);
+  }
+  .landing .header { font-size: 16px; }
+  .landing .header strong { font-size: 28px; }
+  .landing .hero { gap: 16px; margin-top: 10px; }
+  .landing .hero h1 { font-size: clamp(4rem, 4.5vw, 5rem); }
+  .landing .hero p { max-width: none; font-size: 24px; }
+  .landing .cardFan { width: min(100%, 570px); min-height: 270px; }
+  .landing .cardFan > span { width: min(370px, calc(100% - 88px)); min-height: 225px; }
+  .landing .cardFan > div { min-width: min(340px, calc(100% - 100px)); max-width: min(400px, calc(100% - 100px)); min-height: 235px; padding: 24px; gap: 13px; }
+  .landing .cardFan small { font-size: 15px; }
+  .landing .cardFan strong { font-size: 24px; }
+  .landing .cardFan b { width: 54px; height: 12px; }
+  .landing .cardFan em { top: 35px; right: 0; font-size: 17px; }
+  .landing .roundDate { font-size: 17px; }
+  .landing .howList { gap: 15px; }
+  .landing .howList li { gap: 17px; font-size: 20px; }
+  .landing .howList span { width: 42px; height: 42px; }
+  .landing .landingActions { margin-top: 0; gap: 12px; }
+  .landing .primaryAction { min-height: 72px; font-size: 24px; }
+  .landing .accountNote, .landing .candorLink { font-size: 18px; }
+}
+@media (max-height: 600px) {
+  .reviewScreen { gap: 12px; }
+  .reviewIntro { margin-top: 0; }
+  .reviewRows { gap: 8px; margin-top: 0; }
+  .reviewRow { min-height: 60px; }
+}
+@media (max-width: 350px) {
+  .reviewRow { min-height: 60px; padding: 8px 10px; }
+  .reviewChip { padding: 5px 8px; }
+}
+
 @media (hover: hover) and (pointer: fine) {
   .primaryAction:hover { transform: translate(-2px, -2px); box-shadow: 7px 7px 0 var(--play-left); }
   .primaryAction:hover > span:last-child { transform: translateX(4px); }
@@ -536,4 +626,7 @@
   .playRoot .resultStreak { animation: streak-fade 160ms ease-out both !important; }
   .keywordHighlight { background-size: 100% 78%; }
   .swipeCard[data-outgoing] { opacity: 0; transform: none; }
+  .swipeCard[data-arrival]:not([data-outgoing]) { animation: card-fade-in 160ms ease-out both !important; }
 }
+
+@keyframes card-fade-in { from { opacity: .65; } to { opacity: 1; } }

@@ -66,7 +66,7 @@ test("reminder events use the strict allowlist", () => {
 test("standalone play events require the shared privacy-safe context", () => {
   const base = { round: 2, ref: "share", is_returning: true, days_since_first_play: 3 };
   assert.equal(validateAnalyticsProperties("play_landing_viewed", base, "strict").ok, true);
-  assert.equal(validateAnalyticsProperties("play_round_completed", { ...base, score: 2 }, "strict").ok, true);
+  assert.equal(validateAnalyticsProperties("play_round_completed", { ...base, score: 2, changes_count: 1 }, "strict").ok, true);
   assert.equal(validateAnalyticsProperties("play_share_tapped", { ...base, method: "clipboard" }, "strict").ok, true);
   assert.deepEqual(validateAnalyticsProperties("play_landing_viewed", { ...base, ref: "bad ref" }, "strict"), { ok: false, error: "invalid_properties", key: "ref" });
   assert.deepEqual(validateAnalyticsProperties("play_share_tapped", { ...base, method: "email" }, "strict"), { ok: false, error: "invalid_properties", key: "method" });
@@ -80,4 +80,11 @@ test("play feedback and intent events contain only allowlisted metadata", () => 
   assert.deepEqual(validateAnalyticsProperties("play_about_opened", { from: "reveal" }, "strict"), { ok: false, error: "invalid_properties", key: "from" });
   assert.deepEqual(validateAnalyticsProperties("play_disagree_submitted", { round: 2, excerpt_index: 1, reason: "other", note: "private" }, "strict"), { ok: false, error: "invalid_properties", key: "note" });
   assert.deepEqual(validateAnalyticsProperties("play_intent_answered", { round: 2, answer: "sometimes" }, "strict"), { ok: false, error: "invalid_properties", key: "answer" });
+});
+
+test("review and answer-change events carry only round metadata", () => {
+  assert.equal(validateAnalyticsProperties("play_answer_changed", { round: 2, excerpt_index: 1 }, "strict").ok, true);
+  assert.equal(validateAnalyticsProperties("play_review_shown", { round: 2 }, "strict").ok, true);
+  assert.deepEqual(validateAnalyticsProperties("play_answer_changed", { round: 2, excerpt_index: 1, answer: "left" }, "strict"), { ok: false, error: "invalid_properties", key: "answer" });
+  assert.equal(validateAnalyticsProperties("play_round_completed", { round: 2, ref: "direct", is_returning: false, days_since_first_play: 0, score: 2 }, "strict").ok, true);
 });
