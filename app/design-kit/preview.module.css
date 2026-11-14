@@ -1,0 +1,16 @@
+.page { min-height: 100vh; padding: 24px; background: var(--candor-ground); color: var(--candor-ink); font-family: var(--candor-font); }
+.intro { max-width: 800px; margin: 0 auto 24px; }
+.intro h1 { margin: 0; font-size: 32px; font-weight: 800; }
+.intro p { margin: 4px 0 0; font-size: 16px; }
+.frames { display: flex; align-items: flex-start; justify-content: center; flex-wrap: wrap; gap: 24px; }
+.frame { max-width: 100%; display: grid; gap: 16px; padding: 20px; background: var(--candor-ground); border: 1px solid var(--candor-secondary); }
+.copy { margin: 0; color: var(--candor-secondary); font-size: 16px; line-height: 1.5; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.buttons { display: grid; gap: 12px; }
+.stateRow { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; align-items: center; padding-block: 8px; border-bottom: 1px solid var(--candor-secondary); }
+.stateRow > span { grid-column: 1 / -1; font-size: 14px; font-weight: 800; text-transform: uppercase; }
+.stateRow > button, .stateRow > article { min-width: 0; }
+.stateRow > button:last-of-type { grid-column: 1 / -1; }
+.dialogActions { display: grid; gap: 10px; }
+.dialogHeading { margin: 8px 0; }
+@media (max-width: 380px) { .page { padding: 0; } .intro { padding: 20px; } .frames { gap: 12px; } }

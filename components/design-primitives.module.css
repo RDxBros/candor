@@ -1,0 +1,26 @@
+.button, .card, .chip, .header, .streakPill, .kicker, .heading, .dialog { font-family: var(--candor-font); }
+.button { min-height: 44px; padding: 10px 18px; border-radius: 16px; font-size: 16px; font-weight: 800; line-height: 1.2; cursor: pointer; transition: transform 160ms ease-out, box-shadow 160ms ease-out, background-color 160ms ease-out; }
+.button:focus-visible, .button[data-preview-state="focus"], .interactiveCard:focus-visible, .interactiveCard[data-preview-state="focus"], .wordmark:focus-visible { outline: 3px solid var(--candor-ink); outline-offset: 4px; }
+.primary { min-height: 56px; color: var(--candor-reward); background: var(--candor-ink); border: 3px solid var(--candor-ink); box-shadow: 5px 5px 0 var(--candor-reward); }
+.secondary { color: var(--candor-ink); background: var(--candor-card); border: 3px solid var(--candor-ink); box-shadow: 4px 4px 0 var(--candor-ink); }
+.tertiary { color: var(--candor-ink); background: transparent; border: 0; text-decoration: underline; text-underline-offset: 4px; }
+.button:not(:disabled):hover, .button[data-preview-state="hover"], .interactiveCard:not(:disabled):hover, .interactiveCard[data-preview-state="hover"] { transform: translateY(-2px); }
+.button:not(:disabled):active, .button[data-preview-state="pressed"], .interactiveCard:not(:disabled):active, .interactiveCard[data-preview-state="pressed"] { transform: translate(3px, 3px); box-shadow: 1px 1px 0 var(--candor-ink); }
+.button:disabled, .button[data-preview-state="disabled"], .interactiveCard:disabled, .interactiveCard[data-preview-state="disabled"] { cursor: not-allowed; color: var(--candor-secondary); background: var(--candor-ground); border-color: var(--candor-secondary); box-shadow: none; transform: none; }
+.card { min-width: 0; padding: 18px; border-radius: 18px; color: var(--candor-ink); background: var(--candor-card); font-size: 16px; line-height: 1.5; text-align: left; }
+.flatCard { border: 1px solid var(--candor-secondary); }
+.interactiveCard { display: block; width: 100%; min-height: 44px; border: 3px solid var(--candor-ink); box-shadow: 5px 5px 0 var(--candor-ink); cursor: pointer; text-decoration: none; transition: transform 160ms ease-out, box-shadow 160ms ease-out; }
+.chip { display: inline-flex; min-height: 32px; align-items: center; padding: 5px 11px; border: 2px solid var(--candor-ink); border-radius: 999px; font-size: 14px; font-weight: 800; line-height: 1.2; }
+.neutral { color: var(--candor-ink); background: var(--candor-card); }
+.reward { color: var(--candor-ink); background: var(--candor-reward); }
+.dark { color: var(--candor-card); background: var(--candor-ink); }
+.header { min-height: 44px; display: flex; align-items: center; justify-content: space-between; gap: 12px; color: var(--candor-ink); }
+.wordmark { color: inherit; font-size: 22px; font-weight: 800; letter-spacing: -.03em; text-decoration: none; }
+.headerActions { display: flex; align-items: center; gap: 10px; }
+.streakPill { min-height: 32px; display: inline-flex; align-items: center; gap: 5px; padding: 5px 10px; color: var(--candor-reward); background: var(--candor-ink); border: 2px solid var(--candor-reward); border-radius: 999px; font-size: 13px; font-weight: 800; white-space: nowrap; }
+.kicker { margin: 0; color: var(--candor-secondary); font-size: 14px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
+.heading { margin: 0; color: var(--candor-ink); font-size: clamp(2rem, 9vw, 3rem); font-weight: 800; line-height: .98; letter-spacing: -.045em; }
+.dialog { width: min(100%, 430px); padding: 20px; color: var(--candor-ink); background: var(--candor-card); border: 3px solid var(--candor-ink); }
+.sheet { border-radius: 22px 22px 0 0; box-shadow: 0 -5px 0 var(--candor-reward); }
+.modal { border-radius: 22px; box-shadow: 6px 6px 0 var(--candor-ink); }
+@media (prefers-reduced-motion: reduce) { .button, .interactiveCard { transition: none; } .button:not(:disabled):hover, .button[data-preview-state="hover"], .interactiveCard:not(:disabled):hover, .interactiveCard[data-preview-state="hover"] { transform: none; } }
