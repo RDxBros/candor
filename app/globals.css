@@ -2,10 +2,15 @@
   color-scheme: light;
   --background: oklch(0.975 0.004 95);
   --surface: oklch(0.995 0.002 95);
+  --paper: oklch(1 0.002 95);
   --ink: oklch(0.22 0.012 65);
   --muted: oklch(0.46 0.015 70);
-  --line: oklch(0.84 0.012 85);
+  --line: oklch(0.78 0.013 85);
   --soft-line: oklch(0.91 0.008 90);
+  /* Boundary of an interactive control: 3.2:1 on --background, per WCAG 1.4.11. */
+  --control-line: oklch(0.63 0.016 85);
+  --disabled-surface: oklch(0.88 0.008 90);
+  --disabled-ink: oklch(0.48 0.012 70);
   --button: oklch(0.27 0.02 75);
   --button-ink: oklch(0.98 0.004 95);
   --left: oklch(0.5 0.16 28);
@@ -280,7 +285,7 @@ p {
   max-width: none;
   font-size: clamp(2rem, 9vw, 4rem);
   letter-spacing: -0.04em;
-  white-space: nowrap;
+  text-wrap: balance;
 }
 
 .intro-block p,
@@ -332,7 +337,7 @@ p {
   flex: 0 0 auto;
   display: grid;
   place-items: center;
-  border: 1px solid var(--line);
+  border: 1px solid var(--control-line);
   border-radius: 50%;
   font-size: 0.85rem;
   font-weight: 700;
@@ -389,7 +394,7 @@ p {
   place-items: center;
   color: var(--muted);
   background: transparent;
-  border: 1px solid var(--line);
+  border: 1px solid var(--control-line);
   border-radius: 50%;
   cursor: pointer;
   font-size: 0.78rem;
@@ -456,8 +461,10 @@ p {
 }
 
 .primary-button:disabled {
+  color: var(--disabled-ink);
+  background: var(--disabled-surface);
+  border-color: var(--control-line);
   cursor: not-allowed;
-  opacity: 0.38;
 }
 
 .inline-button {
@@ -493,7 +500,7 @@ p {
   place-items: center;
   color: var(--ink);
   background: transparent;
-  border: 1px solid var(--line);
+  border: 1px solid var(--control-line);
   border-radius: 50%;
   cursor: pointer;
   transition: background-color var(--duration-quick) var(--ease-out), transform var(--duration-micro) var(--ease-out);
@@ -571,7 +578,7 @@ p {
   font-size: clamp(2.45rem, 11.5vw, 4.2rem);
   line-height: 1;
   letter-spacing: -0.04em;
-  white-space: nowrap;
+  text-wrap: balance;
 }
 
 .digest-tools {
@@ -596,7 +603,7 @@ p {
   flex: 0 0 auto;
   color: var(--muted);
   background: transparent;
-  border: 1px solid var(--line);
+  border: 1px solid var(--control-line);
   border-radius: 999px;
   cursor: pointer;
   font-size: 0.84rem;
@@ -1041,7 +1048,7 @@ p {
   min-height: 48px;
   color: var(--ink);
   background: transparent;
-  border: 1px solid var(--line);
+  border: 1px solid var(--control-line);
   border-radius: 999px;
   cursor: pointer;
   font-weight: 700;
@@ -1053,7 +1060,7 @@ p {
 .guess-options button[data-selected="true"][data-lean="left"] { color: var(--left); border-color: var(--left); }
 .guess-options button[data-selected="true"][data-lean="center"] { color: var(--center); border-color: var(--center); }
 .guess-options button[data-selected="true"][data-lean="right"] { color: var(--right); border-color: var(--right); }
-.guess-options button:disabled:not([data-selected="true"]) { opacity: 0.42; }
+.guess-options button:disabled:not([data-selected="true"]) { color: var(--disabled-ink); border-color: var(--control-line); }
 
 .game-save-error { color: var(--left) !important; }
 .game-sync-note { margin: 12px 0 0; color: var(--muted); font-size: 0.8rem; }
@@ -1116,6 +1123,7 @@ p {
 }
 
 .game-card-live {
+  border-color: var(--control-line);
   cursor: pointer;
   transition: border-color var(--duration-quick) var(--ease-out), transform var(--duration-micro) var(--ease-out);
 }
@@ -1432,8 +1440,10 @@ p {
 }
 
 .lean-play-cta [aria-disabled="true"] {
+  color: var(--disabled-ink);
+  background: var(--disabled-surface);
+  border-color: var(--control-line);
   pointer-events: none;
-  opacity: 0.5;
 }
 
 .lean-stories-remaining {
@@ -1581,7 +1591,8 @@ p {
   line-height: 1.14;
 }
 
-.game-pool-entry[aria-disabled="true"] { opacity: 0.55; }
+.game-pool-entry[aria-disabled="true"] { color: var(--muted); }
+.game-pool-entry[aria-disabled="true"] h2 { color: var(--muted); }
 .game-entry-status { color: var(--muted); font-size: 0.78rem; font-weight: 650; }
 .game-entry-arrow { position: absolute; top: 50%; right: 4px; width: 22px; height: 22px; transform: translateY(-50%); fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .game-unavailable-note { margin: 24px 0 0; padding: 14px 16px; color: var(--muted); background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); font-size: 0.86rem; }
@@ -2264,8 +2275,7 @@ p {
   font-weight: 400;
   line-height: 1;
   letter-spacing: -0.035em;
-  text-wrap: nowrap;
-  white-space: nowrap;
+  text-wrap: balance;
 }
 
 .completion-copy .date-line {
@@ -2399,7 +2409,7 @@ p {
   resize: vertical;
   color: var(--ink);
   background: var(--surface);
-  border: 1px solid var(--line);
+  border: 1px solid var(--control-line);
   border-radius: var(--radius);
   font: inherit;
   line-height: 1.5;
@@ -2448,8 +2458,10 @@ p {
 }
 
 .comment-form-actions button:disabled {
+  color: var(--disabled-ink);
+  background: var(--disabled-surface);
+  border-color: var(--control-line);
   cursor: not-allowed;
-  opacity: 0.42;
 }
 
 .comment-error,
@@ -2481,7 +2493,7 @@ p {
   padding: 10px 14px;
   color: var(--ink);
   background: transparent;
-  border: 1px solid var(--line);
+  border: 1px solid var(--control-line);
   border-radius: 999px;
   cursor: pointer;
   font: inherit;
@@ -2836,7 +2848,7 @@ p {
 .fact-opinion-screen .lean-entry-intro h1 {
   max-width: 100%;
   font-size: clamp(2.25rem, 10.5vw, 4.25rem);
-  white-space: nowrap;
+  text-wrap: balance;
 }
 
 .fact-opinion-picker {
@@ -2895,7 +2907,7 @@ p {
   padding: 13px 14px 13px 10px;
   color: var(--ink);
   background: color-mix(in oklch, var(--surface) 66%, var(--paper));
-  border: 1px solid var(--line);
+  border: 1px solid var(--control-line);
   border-radius: 14px;
   text-decoration: none;
   transition: background-color var(--duration-quick) var(--ease-out), border-color var(--duration-quick) var(--ease-out), transform var(--duration-micro) var(--ease-out);
@@ -3651,7 +3663,7 @@ p {
   flex: 0 0 auto;
   padding: 0;
   background: var(--soft-line);
-  border: 1px solid var(--line);
+  border: 1px solid var(--control-line);
   border-radius: 999px;
   cursor: pointer;
   transition: background-color var(--duration-quick) var(--ease-out), border-color var(--duration-quick) var(--ease-out);
