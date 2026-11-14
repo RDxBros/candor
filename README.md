@@ -151,3 +151,31 @@ For a legacy standard key, ensure it is explicitly restricted to the Gemini API;
 unrestricted standard keys are rejected. Also confirm the associated project has
 the Generative Language API enabled, your account has project access, the Gemini
 terms have been accepted, and you are calling from a supported region.
+
+## /play metrics
+
+After running [`supabase/analytics-views.sql`](supabase/analytics-views.sql) and
+[`supabase/play-feedback.sql`](supabase/play-feedback.sql), run
+[`supabase/play-metrics.sql`](supabase/play-metrics.sql) in the Supabase SQL Editor.
+It creates private, read-only analysis views; it does not modify events or feedback.
+All four views exclude internal devices. They are not available to browser client roles.
+
+- `play_funnel_by_ref`: distinct devices per referral value that viewed the landing,
+  started a round, completed a round, or tapped Share. Counts are per step, not a
+  strict same-session conversion funnel; one device may appear under multiple refs.
+  Older events without `ref` appear as `unknown`.
+- `play_returns`: each device's first recorded local play date, distinct rounds
+  completed, and `completed_later_round_on_later_day`. Divide devices with that
+  flag by devices in the view for a simple return rate.
+- `play_daily`: new and returning devices active in /play on each device-local
+  date, plus distinct device-round completions that day.
+- `play_feedback_summary`: `metric_type = 'disagree'` rows count saved feedback
+  by round, outlet, reason, and suggested lean; sum `submissions` for an
+  outlet total. One `metric_type = 'intent'` row per round holds the Yes, Maybe,
+  and No counts. The first recorded intent per device and round is counted.
+  Private note text is never included.
+
+Return rate is undercounted when someone clears browser storage or changes browsers:
+the app then treats the same person as a new anonymous device. Dates in these views
+come from `events.client_local_date`; events missing that date are omitted from the
+date-based views.
