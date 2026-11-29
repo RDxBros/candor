@@ -2,8 +2,8 @@ import Link from "next/link";
 import { DigestClient } from "../../components/digest-client";
 import { getStories } from "../../lib/stories";
 import { parseSelectedTopics } from "../../lib/topics";
-import { StreakBadge } from "../../components/streak-badge";
-import { HeaderMenu } from "../../components/header-menu";
+import { AppHeader } from "../../components/app-header";
+import styles from "../../components/phase2.module.css";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -27,16 +27,8 @@ export default async function DigestPage({ searchParams }: { searchParams: Searc
   const interestsHref = day === "day1" ? "/?edit=1" : `/?day=${day}&edit=1`;
 
   return (
-    <main id="main-content" className="screen digest-screen">
-      <header className="brand-header digest-header">
-        <div className="brand-cluster"><Link className="wordmark" href="/">Candor</Link><StreakBadge /></div>
-        <nav className="header-actions desktop-header-actions" aria-label="Digest actions">
-          <Link className="text-action" href="/game/badges">Badges</Link>
-          <Link className="text-action" href="/game">Games</Link>
-          <Link className="text-action" href={interestsHref}>Edit interests</Link>
-        </nav>
-        <HeaderMenu interestsHref={interestsHref} />
-      </header>
+    <main id="main-content" className={`screen digest-screen ${styles.digest}`}>
+      <AppHeader interestsHref={interestsHref} digest />
 
       <section className="digest-intro">
         <h1>Today&apos;s drop</h1>
