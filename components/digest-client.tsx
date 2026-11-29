@@ -12,6 +12,7 @@ export type DigestStory = {
   id: string;
   headline: string;
   category: TopicValue;
+  sourceCount: number;
 };
 
 type DigestClientProps = {
@@ -89,6 +90,11 @@ export function DigestClient({ day, selected, stories, extraStories, includeExtr
     });
   }
 
+  function showAllTopics() {
+    setActiveTopics(selected);
+    sessionStorage.setItem(filterStorageKey, JSON.stringify(selected));
+  }
+
   function rememberDigest() {
     sessionStorage.setItem(scrollStorageKey, String(window.scrollY));
     sessionStorage.setItem("candor:digest-return", digestHref);
@@ -113,6 +119,7 @@ export function DigestClient({ day, selected, stories, extraStories, includeExtr
                 onClick={() => toggleTopic(topic)}
                 key={topic}
               >
+                {active ? <span className="filter-check" aria-hidden="true">✓</span> : null}
                 {topicLabel(topic)}
               </button>
             );
@@ -145,7 +152,8 @@ export function DigestClient({ day, selected, stories, extraStories, includeExtr
                 >
                   <span className="story-topic">{topicLabel(story.category)}</span>
                   <h2>{story.headline}</h2>
-                  <span className="story-status" aria-label={read ? "Read" : "Unread"}>{read ? "Read" : <ArrowIcon />}</span>
+                  <span className="story-meta">{story.sourceCount} {story.sourceCount === 1 ? "source" : "sources"}</span>
+                  <span className="story-status" aria-label={read ? "Read" : "Unread"}>{read ? <><span aria-hidden="true">✓</span> Read</> : <ArrowIcon />}</span>
                 </Link>
               </li>
             );
@@ -154,7 +162,7 @@ export function DigestClient({ day, selected, stories, extraStories, includeExtr
       ) : (
         <section className="empty-state compact-empty">
           <h2>No filters selected</h2>
-          <p>Tap a category above to bring its stories back.</p>
+          <button className="primary-button inline-button" type="button" onClick={showAllTopics}>Show all stories</button>
         </section>
       )}
     </>

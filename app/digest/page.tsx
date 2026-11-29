@@ -4,6 +4,7 @@ import { getStories } from "../../lib/stories";
 import { parseSelectedTopics } from "../../lib/topics";
 import { AppHeader } from "../../components/app-header";
 import styles from "../../components/phase2.module.css";
+import readingStyles from "../../components/phase3.module.css";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -22,12 +23,12 @@ export default async function DigestPage({ searchParams }: { searchParams: Searc
   const { day, stories } = await getStories(requestedDay);
   const filtered = stories.filter((story) => selected.includes(story.category));
   const extraStories = stories.filter((story) => !selected.includes(story.category)).slice(0, 5);
-  const digestStories = filtered.map(({ id, headline, category }) => ({ id, headline, category }));
-  const digestExtras = extraStories.map(({ id, headline, category }) => ({ id, headline, category }));
+  const digestStories = filtered.map(({ id, headline, category, sources }) => ({ id, headline, category, sourceCount: sources.length }));
+  const digestExtras = extraStories.map(({ id, headline, category, sources }) => ({ id, headline, category, sourceCount: sources.length }));
   const interestsHref = day === "day1" ? "/?edit=1" : `/?day=${day}&edit=1`;
 
   return (
-    <main id="main-content" className={`screen digest-screen ${styles.digest}`}>
+    <main id="main-content" className={`screen digest-screen ${styles.digest} ${readingStyles.digest}`}>
       <AppHeader interestsHref={interestsHref} digest />
 
       <section className="digest-intro">
@@ -37,7 +38,6 @@ export default async function DigestPage({ searchParams }: { searchParams: Searc
       {selected.length === 0 ? (
         <section className="empty-state">
           <h2>Choose your interests first</h2>
-          <p>Your digest will appear here once you select at least two topics.</p>
           <Link className="primary-button inline-button" href={interestsHref}>
             Choose interests
           </Link>
@@ -45,7 +45,7 @@ export default async function DigestPage({ searchParams }: { searchParams: Searc
       ) : filtered.length === 0 ? (
         <section className="empty-state">
           <h2>No stories yet</h2>
-          <p>There are no stories for your selected interests in this day’s folder.</p>
+          <Link className="primary-button inline-button" href={interestsHref}>Edit interests</Link>
         </section>
       ) : (
         <DigestClient
