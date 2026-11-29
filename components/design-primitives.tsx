@@ -49,9 +49,9 @@ export function DesignKicker({ children, className = "" }: { children: ReactNode
   return <p className={`${styles.kicker} ${className}`}>{children}</p>;
 }
 
-export function DesignHeading({ children, level = 1, className = "" }: { children: ReactNode; level?: 1 | 2 | 3; className?: string }) {
+export function DesignHeading({ children, level = 1, className = "", id }: { children: ReactNode; level?: 1 | 2 | 3; className?: string; id?: string }) {
   const Tag = `h${level}` as const;
-  return <Tag className={`${styles.heading} ${className}`}>{children}</Tag>;
+  return <Tag id={id} className={`${styles.heading} ${className}`}>{children}</Tag>;
 }
 
 export function DesignDialogShell({ children, labelId, descriptionId, onDismiss, kind = "sheet" }: {

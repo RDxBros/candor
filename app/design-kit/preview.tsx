@@ -24,6 +24,12 @@ function Frame({ width }: { width: 320 | 390 }) {
       <DesignButton variant="secondary">Secondary action</DesignButton>
       <DesignButton variant="tertiary">Text action</DesignButton>
     </div>
+    <DesignKicker>Primary button shadow</DesignKicker>
+    <div className={styles.shadowComparison}>
+      <div><span>A · reward shadow</span><DesignButton>Continue</DesignButton></div>
+      <div className={styles.noShadow}><span>B · no shadow</span><DesignButton>Continue</DesignButton></div>
+      <div className={styles.inkShadow}><span>C · ink shadow + gap</span><DesignButton>Continue</DesignButton></div>
+    </div>
     <DesignKicker>Control states</DesignKicker>
     {states.map((state) => <div className={styles.stateRow} key={state}>
       <span>{state}</span>

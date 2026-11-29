@@ -7,6 +7,11 @@
 .copy { margin: 0; color: var(--candor-secondary); font-size: 16px; line-height: 1.5; }
 .chips { display: flex; flex-wrap: wrap; gap: 8px; }
 .buttons { display: grid; gap: 12px; }
+.shadowComparison { display: grid; gap: 16px; }
+.shadowComparison > div { display: grid; gap: 6px; }
+.shadowComparison span { font-size: 12px; font-weight: 800; }
+.noShadow { --candor-primary-shadow: none; }
+.inkShadow { --candor-primary-shadow: 5px 5px 0 var(--candor-ground), 8px 8px 0 var(--candor-ink); }
 .stateRow { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; align-items: center; padding-block: 8px; border-bottom: 1px solid var(--candor-secondary); }
 .stateRow > span { grid-column: 1 / -1; font-size: 14px; font-weight: 800; text-transform: uppercase; }
 .stateRow > button, .stateRow > article { min-width: 0; }

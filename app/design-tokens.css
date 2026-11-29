@@ -6,6 +6,7 @@
   --candor-muted-on-dark: #d9d9d6;
   --candor-dark-ground: #111111;
   --candor-reward: #d7ff3f;
+  --candor-primary-shadow: 5px 5px 0 var(--candor-reward);
   --candor-lean-left: #22d3c5;
   --candor-lean-center: #b9a6ff;
   --candor-lean-right: #ffb224;

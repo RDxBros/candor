@@ -1,0 +1,19 @@
+.frame { position: relative; z-index: 20; padding-top: env(safe-area-inset-top, 0px); border-bottom: 3px solid var(--candor-ink); font-family: var(--candor-font); }
+.frame > header { min-height: 58px; }
+.homeControl { min-height: 44px; padding: 7px 9px; display: inline-flex; align-items: center; gap: 6px; color: var(--candor-ink); background: var(--candor-card); border: 2px solid var(--candor-ink); border-radius: 12px; font-size: 14px; font-weight: 800; line-height: 1; text-decoration: none; white-space: nowrap; }
+.homeControl svg { width: 18px; height: 18px; flex: none; }
+.homeControl:focus-visible, .desktopLinks a:focus-visible { outline: 3px solid var(--candor-ink); outline-offset: 3px; }
+.homeControl:hover { transform: translateY(-2px); }
+.streak { display: inline-flex; }
+.streak :global(.streak-badge) { min-height: 32px; color: var(--candor-reward); background: var(--candor-ink); border: 2px solid var(--candor-ink); font-family: var(--candor-font); }
+.streak :global(.streak-badge svg) { fill: none; }
+.desktopLinks { display: flex; align-items: center; gap: 12px; }
+.desktopLinks a { min-height: 44px; display: inline-flex; align-items: center; font-size: 14px; font-weight: 800; }
+.menu { display: none; }
+.menu :global(.header-menu) { display: block; }
+.menu :global(.header-menu-trigger) { color: var(--candor-ink); background: var(--candor-card); border: 2px solid var(--candor-ink); border-radius: 12px; }
+.menu :global(.header-menu-panel) { color: var(--candor-ink); background: var(--candor-card); border: 3px solid var(--candor-ink); border-radius: 12px; box-shadow: 4px 4px 0 var(--candor-ink); font-family: var(--candor-font); }
+.menu :global(.header-menu-panel a) { font-weight: 800; }
+@media (max-width: 699px), (hover: none) and (pointer: coarse) { .desktopLinks { display: none; } .menu { display: block; } }
+@media (max-width: 360px) { .frame > header { gap: 6px; } .homeControl { padding-inline: 7px; font-size: 13px; } }
+@media (prefers-reduced-motion: reduce) { .homeControl:hover { transform: none; } }
