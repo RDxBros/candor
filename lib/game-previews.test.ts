@@ -35,7 +35,10 @@ test("preview content is invented and placement uses the reserved slots", async 
   assert.doesNotMatch(leanEntry, /previewAfterAction/);
   assert.match(factEntry, /preview=\{<FactOpinionPreview \/>\}/);
   assert.doesNotMatch(home, /FactOpinionPreview/);
-  assert.match(home, /home-preview-slot" aria-hidden="true"/);
+  assert.match(home, /styles\.landingHero[\s\S]*Fact or Opinion[\s\S]*Spot the Lean[\s\S]*New today/);
+  assert.match(home, /Today&apos;s story/);
+  assert.doesNotMatch(home, /heroTitleBar|heroBodyBar|heroSourceChip/);
+  assert.doesNotMatch(home, /styles\.heroStack|THE DAILY DROP/);
 });
 
 test("preview playback pauses for hidden tabs, offscreen content and reduced motion", async () => {

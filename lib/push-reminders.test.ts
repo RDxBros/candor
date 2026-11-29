@@ -89,11 +89,15 @@ test("toggle flows unsubscribe, avoid denied re-prompts and gate iOS browser mod
   const iosGate = component.indexOf("if (isIos() && !isStandalone())", inspectStart);
   const supportGate = component.indexOf("if (!supported()", inspectStart);
   assert.ok(iosGate > inspectStart && iosGate < supportGate);
+  assert.match(component.slice(iosGate, supportGate), /setState\("off"\)/);
+  assert.doesNotMatch(component.slice(inspectStart, component.indexOf("async function enable()")), /setState\("ios-install"\)/);
 
   const enableStart = component.indexOf("async function enable()");
+  const iosTapGate = component.indexOf("if (isIos() && !isStandalone())", enableStart);
   const deniedGate = component.indexOf('Notification.permission === "denied"', enableStart);
   const prompt = component.indexOf("Notification.requestPermission()", enableStart);
-  assert.ok(deniedGate > enableStart && deniedGate < prompt);
+  assert.ok(iosTapGate > enableStart && iosTapGate < deniedGate && deniedGate < prompt);
+  assert.match(component.slice(iosTapGate, deniedGate), /setState\("ios-install"\)/);
   assert.match(component, /Notifications are blocked\. Re-enable them in your browser or device settings\./);
   assert.match(component, /Add Candor to your Home Screen first/);
 

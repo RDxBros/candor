@@ -42,7 +42,7 @@ export function PushReminderToggle() {
     let cancelled = false;
     async function inspect() {
       if (isIos() && !isStandalone()) {
-        if (!cancelled) setState("ios-install");
+        if (!cancelled) setState("off");
         return;
       }
       if (!supported() || !process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY) {
@@ -73,6 +73,10 @@ export function PushReminderToggle() {
 
   async function enable() {
     if (state === "busy" || state === "subscribed") return;
+    if (isIos() && !isStandalone()) {
+      setState("ios-install");
+      return;
+    }
     setState("busy");
     setMessage("");
     try {
@@ -143,7 +147,7 @@ export function PushReminderToggle() {
   }
 
   const checked = state === "subscribed";
-  const unavailable = state === "loading" || state === "busy" || state === "denied" || state === "unsupported" || state === "ios-install";
+  const unavailable = state === "loading" || state === "busy" || state === "denied" || state === "unsupported";
   const helper = state === "subscribed" ? "Candor will notify you at 11AM ET"
     : state === "denied" ? "Notifications are blocked. Re-enable them in your browser or device settings."
     : state === "unsupported" ? "This browser doesn’t support web push reminders."
@@ -156,17 +160,20 @@ export function PushReminderToggle() {
         <h2 id="reminder-title">Daily reminder</h2>
         <p aria-live="polite">{helper}</p>
       </div>
-      <button
-        className="reminder-switch"
-        type="button"
-        role="switch"
-        aria-checked={checked}
-        aria-label="Daily drop reminder"
-        disabled={unavailable}
-        onClick={checked ? disable : enable}
-      >
-        <span aria-hidden="true" />
-      </button>
+      <div className="reminder-setting-control">
+        <span className="reminder-status" aria-hidden="true">{checked ? "On" : "Off"}</span>
+        <button
+          className="reminder-switch"
+          type="button"
+          role="switch"
+          aria-checked={checked}
+          aria-label="Daily drop reminder"
+          disabled={unavailable}
+          onClick={checked ? disable : enable}
+        >
+          <span aria-hidden="true" />
+        </button>
+      </div>
     </section>
   );
 }

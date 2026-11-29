@@ -1,0 +1,83 @@
+.landing, .landingLoading, .interests, .digest { --phase-font: var(--candor-font); color: var(--candor-ink); background: var(--candor-ground); font-family: var(--phase-font); }
+.landing, .landingLoading { min-height: 100vh; min-height: 100svh; padding: env(safe-area-inset-top, 0px) max(20px, env(safe-area-inset-right, 0px)) max(24px, env(safe-area-inset-bottom, 0px)) max(20px, env(safe-area-inset-left, 0px)); display: flex; flex-direction: column; }
+.landingHeader { width: min(100%, 760px); margin-inline: auto; }
+.landingBody { width: min(100%, 520px); flex: 1; display: flex; flex-direction: column; margin-inline: auto; padding-top: clamp(16px, 3vh, 32px); }
+.landingHeadline { margin: 0 !important; font-size: clamp(42px, 12vw, 48px) !important; line-height: .98 !important; letter-spacing: -.045em !important; text-wrap: balance; }
+.landingHeadlinePrimary, .landingHeadlineSecondary { display: block; }
+.landingHeadlineSecondary { margin-top: 5px; font-size: clamp(17px, 5.5vw, 26px); font-weight: 700; line-height: 1.08; letter-spacing: normal; white-space: nowrap; }
+.landingHero { --landing-hero-height: clamp(170px, 26svh, 260px); position: relative; width: 100%; height: var(--landing-hero-height); flex: none; margin-top: 22px; }
+.heroGameCard, .heroFrontCard { position: absolute; background: var(--candor-card); border: 3px solid var(--candor-ink); border-radius: 16px; box-shadow: 6px 6px 0 var(--candor-ink); }
+.heroFactCard { top: 8%; right: 0; width: 72%; height: 79%; transform: rotate(8deg); animation: hero-fact-settle 240ms cubic-bezier(.2, 1.35, .4, 1) both; }
+.heroFactCard > span { position: absolute; top: 50%; right: 8px; width: 30%; font-size: clamp(12px, 1.5svh, 15px); font-weight: 800; line-height: 1.05; text-align: center; }
+.heroSpotCard { top: 0; right: 10%; width: 70%; height: 47%; transform: rotate(2deg); animation: hero-spot-settle 240ms cubic-bezier(.2, 1.35, .4, 1) both; }
+.heroSpotCard > span { position: absolute; top: 6px; left: 12px; font-size: 13px; font-weight: 800; line-height: 1; white-space: nowrap; }
+.heroFrontCard { top: 14%; left: 3%; width: 68%; height: 79%; padding: clamp(14px, 2.2svh, 22px); transform: rotate(-5deg); animation: hero-front-settle 240ms cubic-bezier(.2, 1.35, .4, 1) both; }
+.heroTopicChip { display: inline-block; max-width: 100%; padding: 3px 7px; overflow: hidden; border: 2px solid var(--candor-ink); border-radius: 999px; font-size: 10px; font-weight: 800; line-height: 1.1; text-overflow: ellipsis; white-space: nowrap; }
+.heroStoryTitle { display: -webkit-box; margin-top: 9px; overflow: hidden; font-size: clamp(17px, 2.4svh, 23px); font-weight: 800; line-height: 1.12; -webkit-box-orient: vertical; -webkit-line-clamp: 3; }
+.heroFrontCard > .heroStoryTitle:first-child { margin-top: 0; }
+.heroSticker { position: absolute; right: 0; bottom: 3px; z-index: 1; padding: 8px 12px; color: var(--candor-ink); background: var(--candor-reward); border: 3px solid var(--candor-ink); border-radius: 999px; box-shadow: 4px 4px 0 var(--candor-ink); font-size: 13px; font-weight: 800; white-space: nowrap; transform: rotate(10deg); animation: hero-sticker-settle 240ms cubic-bezier(.2, 1.35, .4, 1) both; }
+@keyframes hero-fact-settle { from { opacity: 0; transform: translate(10px, 12px) rotate(3deg) scale(.96); } to { opacity: 1; transform: rotate(8deg) scale(1); } }
+@keyframes hero-spot-settle { from { opacity: 0; transform: translate(7px, 10px) rotate(0) scale(.96); } to { opacity: 1; transform: rotate(2deg) scale(1); } }
+@keyframes hero-front-settle { from { opacity: 0; transform: translate(-10px, 12px) rotate(-1deg) scale(.96); } to { opacity: 1; transform: rotate(-5deg) scale(1); } }
+@keyframes hero-sticker-settle { from { opacity: 0; transform: translateY(8px) rotate(4deg) scale(.9); } to { opacity: 1; transform: rotate(10deg) scale(1); } }
+.landingSteps { margin: 18px 0 0; padding: 0; display: grid; gap: 10px; list-style: none; }
+.landingSteps li { display: flex; align-items: center; gap: 12px; font-size: 17px; font-weight: 600; line-height: 1.2; }
+.landingSteps li span { width: 32px; height: 32px; flex: none; display: grid; place-items: center; color: var(--candor-reward); background: var(--candor-ink); border-radius: 50%; font-size: 15px; font-weight: 800; }
+.landingFooter { width: 100%; margin-top: clamp(24px, 4svh, 40px); }
+.landingAction { width: calc(100% - 5px); min-height: 60px; justify-content: center; gap: 10px; }
+.landingSupport { margin: 12px 0 0; color: var(--candor-secondary); font-size: 15px; font-weight: 600; text-align: center; }
+.loadingHeadline { display: block; width: 75%; height: 46px; border-radius: 8px; background: var(--candor-ink); opacity: .12; }
+.loadingSteps { display: grid; gap: 16px; margin-top: 18px; }
+.loadingSteps span { display: block; width: 75%; height: 24px; border-radius: 8px; background: var(--candor-ink); opacity: .12; }
+.loadingSteps span:nth-child(2) { width: 59%; }
+.loadingSteps span:nth-child(3) { width: 68%; }
+.loadingAction { display: block; width: calc(100% - 5px); height: 60px; border-radius: 16px; background: var(--candor-ink); box-shadow: var(--candor-primary-shadow); }
+.loadingFinePrint { display: block; width: 45%; height: 15px; margin: 12px auto 0; border-radius: 7px; background: var(--candor-ink); opacity: .12; }
+.landingLoading .heroGameCard, .landingLoading .heroFrontCard, .landingLoading .heroSticker { animation: none; }
+.interests, .digest { width: min(100%, 760px); padding-inline: max(20px, env(safe-area-inset-left, 0px)); }
+.interests :global(.intro-block), .digest :global(.digest-intro) { padding: 28px 0 22px; }
+.interests h1, .interests h2, .interests h3, .digest h1, .digest h2, .digest h3 { color: var(--candor-ink); font-family: var(--phase-font); font-weight: 800; }
+.interests :global(.intro-block h1), .digest :global(.digest-intro h1) { font-size: clamp(38px, 10vw, 64px); line-height: 1; letter-spacing: -.045em; }
+.interests :global(.intro-block p) { margin-top: 12px; color: var(--candor-secondary); font-size: 16px; }
+.interests :global(.topic-options) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; border: 0; }
+.interests :global(.topic-option) { min-width: 0; min-height: 76px; padding: 12px; gap: 6px; color: var(--candor-ink); background: var(--candor-card); border: 3px solid var(--candor-ink); border-radius: 15px; box-shadow: 4px 4px 0 var(--candor-ink); font-family: var(--phase-font); font-size: 15px; font-weight: 700; line-height: 1.2; transition: transform 120ms ease-out, box-shadow 120ms ease-out; }
+.interests :global(.topic-option[data-selected="true"]) { color: var(--candor-card); background: var(--candor-ink); font-weight: 800; box-shadow: 1px 1px 0 var(--candor-ink); animation: topic-pop 120ms ease-out both; }
+@keyframes topic-pop { 0% { transform: scale(.96); } 80% { transform: scale(1.02); } 100% { transform: scale(1); } }
+.interests :global(.topic-option:active) { transform: translate(3px, 3px); }
+.interests :global(.selection-mark) { width: 23px; height: 23px; border: 2px solid currentColor; }
+.interests :global(.reminder-setting) { margin-top: 26px; padding: 16px 0; border-top: 3px solid var(--candor-ink); border-bottom: 3px solid var(--candor-ink); }
+.interests :global(.reminder-setting h2) { font-family: var(--phase-font); font-weight: 800; }
+.interests :global(.reminder-setting p) { color: var(--candor-secondary); font-size: 14px; }
+.interests :global(.reminder-setting-control) { display: inline-flex; flex: none; align-items: center; gap: 9px; }
+.interests :global(.reminder-status) { color: var(--candor-secondary); font-size: 14px; font-weight: 800; }
+.interests :global(.reminder-switch) { width: 58px; height: 44px; background: var(--candor-card); border: 3px solid var(--candor-ink); }
+.interests :global(.reminder-switch span) { top: 6px; left: 5px; width: 26px; height: 26px; background: var(--candor-ink); border-color: var(--candor-ink); box-shadow: none; }
+.interests :global(.reminder-switch[aria-checked="true"]) { background: var(--candor-ink); }
+.interests :global(.reminder-switch[aria-checked="true"] span) { background: var(--candor-card); border-color: var(--candor-card); transform: translateX(18px); }
+.interests :global(.reminder-switch:disabled) { opacity: 1; border-style: dashed; cursor: not-allowed; }
+.interests :global(.selection-footer) { margin-top: 16px; background: linear-gradient(to bottom, transparent, var(--candor-ground) 24%); }
+.interests :global(.selection-footer p) { color: var(--candor-secondary); font-family: var(--phase-font); }
+.interests :global(.selection-footer .primary-button), .digest :global(.empty-state .primary-button) { color: var(--candor-reward); background: var(--candor-ink); border: 3px solid var(--candor-ink); border-radius: 16px; box-shadow: var(--candor-primary-shadow); font-family: var(--phase-font); font-size: 16px; font-weight: 800; }
+.interests :global(.selection-footer .primary-button:disabled) { color: var(--candor-secondary); background: var(--candor-ground); border-color: var(--candor-secondary); box-shadow: none; }
+.digest :global(.digest-tools) { padding-bottom: 18px; }
+.digest :global(.filter-chips) { margin-inline: 0; padding: 2px 4px 15px 2px; }
+.digest :global(.filter-chip) { min-height: 44px; color: var(--candor-ink); background: var(--candor-card); border: 2px solid var(--candor-ink); font-family: var(--phase-font); font-weight: 800; }
+.digest :global(.filter-chip[data-active="true"]) { color: var(--candor-card); background: var(--candor-ink); }
+.digest :global(.progress-copy) { color: var(--candor-secondary); font-family: var(--phase-font); }
+.digest :global(.progress-copy strong) { color: var(--candor-ink); }
+.digest :global(.progress-track) { height: 10px; background: var(--candor-card); border: 2px solid var(--candor-ink); }
+.digest :global(.progress-track span) { background: var(--candor-ink); }
+.digest :global(.empty-state) { padding: 30px 0; }
+.digest :global(.empty-state p) { color: var(--candor-secondary); }
+@media (max-width: 360px) { .interests :global(.topic-options) { gap: 9px; } .interests :global(.topic-option) { font-size: 13px; padding: 10px; } .interests :global(.reminder-setting) { gap: 10px; } .landingSteps li { font-size: 16px; } }
+@media (max-height: 650px) and (max-width: 400px) {
+  .landing, .landingLoading { padding-bottom: max(12px, env(safe-area-inset-bottom, 0px)); }
+  .landingHero { margin-top: 16px; }
+  .landingSteps { margin-top: 12px; gap: 8px; }
+  .landingSteps li { gap: 10px; font-size: 15px; }
+  .landingSteps li span { width: 28px; height: 28px; font-size: 14px; }
+  .landingSupport, .loadingFinePrint { margin-top: 8px; }
+}
+@media (max-height: 700px) and (max-width: 400px) { .interests :global(.selection-footer) { position: static; padding-top: 24px; } }
+@media (prefers-reduced-motion: reduce) { .interests :global(.topic-option) { transition: none; } .interests :global(.topic-option[data-selected="true"]) { animation: hero-fade 120ms ease-out both; } .interests :global(.topic-option:active) { transform: none; } .heroGameCard, .heroFrontCard, .heroSticker { animation: hero-fade 150ms ease-out both; } }
+@keyframes hero-fade { from { opacity: 0; } to { opacity: 1; } }
