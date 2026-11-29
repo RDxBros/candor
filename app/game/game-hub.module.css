@@ -1,0 +1,72 @@
+.hub {
+  width: min(100%, 1120px);
+  min-height: 100vh;
+  min-height: 100dvh;
+  color: var(--candor-ink);
+  background: var(--candor-ground);
+  font-family: var(--candor-font);
+}
+
+.intro { padding: clamp(16px, 3vh, 28px) 0 16px; }
+.intro h1 { margin: 0; font-family: var(--candor-font); font-size: clamp(40px, 9vw, 56px); font-weight: 800; line-height: .96; letter-spacing: -.045em; }
+.portal { padding-bottom: max(36px, env(safe-area-inset-bottom)); }
+.grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: 14px; }
+
+.card {
+  min-width: 0;
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  color: var(--candor-ink);
+  background: var(--candor-card);
+  border: 3px solid var(--candor-ink);
+  border-radius: 20px;
+  text-decoration: none;
+}
+.live { box-shadow: 5px 5px 0 var(--candor-ink); transition: transform 150ms ease-out, box-shadow 150ms ease-out; }
+.live:hover { transform: translate(-2px, -2px); box-shadow: 7px 7px 0 var(--candor-ink); }
+.live:active { transform: translate(2px, 2px); box-shadow: 3px 3px 0 var(--candor-ink); }
+.live:focus-visible { outline: 4px solid var(--candor-ink); outline-offset: 5px; }
+.soon { grid-column: 1 / -1; min-height: 0; padding: 14px 16px; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 4px 12px; color: var(--candor-secondary); background: var(--candor-ground); border: 2px solid var(--candor-secondary); box-shadow: none; }
+.soonCopy { display: contents; }
+.cardTop { min-height: 52px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.cardName { max-width: 12ch; font-family: var(--candor-font); font-size: 22px; font-weight: 800; line-height: 1.05; letter-spacing: -.025em; }
+.logo { width: 52px; height: 52px; flex: none; display: grid; place-items: center; color: var(--candor-ink); background: var(--candor-card); border: 2px solid var(--candor-ink); border-radius: 13px; }
+.logo :global(.game-logo) { width: 36px; height: 36px; }
+.logo :global(.game-logo-accent) { stroke: var(--candor-reward); }
+.logo :global(.game-logo-question-dot) { fill: var(--candor-reward); }
+.soon .logo { color: var(--candor-secondary); border-color: var(--candor-secondary); }
+.soon .logo :global(.game-logo-accent) { stroke: var(--candor-secondary); }
+.description { min-height: 2.8em; color: var(--candor-secondary); font-size: 15px; font-weight: 600; line-height: 1.4; }
+.soon .description { min-height: 0; grid-column: 1 / -1; grid-row: 2; white-space: nowrap; }
+.preview { width: 100%; height: 128px; min-height: 128px; display: block; overflow: hidden; border: 2px solid var(--candor-ink); border-radius: 14px; background: var(--candor-ground); }
+.preview :global(.game-preview) { --game-preview-accent: var(--candor-ink); height: 100%; }
+.preview :global(.game-preview) { display: block; }
+.preview :global(.game-preview svg) { height: 100%; }
+.preview :global(.game-preview figcaption) { display: none; }
+.preview :global(.game-preview-stage) { fill: transparent; stroke: none; }
+.preview :global(.spot-preview-card rect), .preview :global(.fact-preview-card rect) { fill: var(--candor-card); stroke: var(--candor-ink); stroke-width: 2; }
+.preview :global(.spot-preview-chip rect) { fill: var(--candor-card); stroke: var(--candor-ink); }
+.preview :global(.fact-preview-box rect) { fill: var(--candor-card); stroke: var(--candor-ink); }
+.preview :global(.spot-preview-chip text), .preview :global(.fact-preview-card text), .preview :global(.fact-preview-box text) { font-family: var(--candor-font); }
+.card[data-game="fact-or-opinion"] .preview :global(.fact-preview-card text) { font-size: 16.5px; font-weight: 700; }
+.card[data-game="fact-or-opinion"] .preview :global(.fact-preview-box text) { font-size: 16px; }
+.card[data-game="fact-or-opinion"] .preview :global(.fact-preview-card-one text) { animation: hub-fact-text-first 4s linear infinite both paused; }
+.card[data-game="fact-or-opinion"] .preview :global(.fact-preview-card-two text) { animation: hub-fact-text-second 4s linear infinite both paused; }
+.card[data-game="fact-or-opinion"] .preview :global(.game-preview[data-running="true"] .fact-preview-card text) { animation-play-state: running; }
+.playAction { min-height: 56px; margin-top: auto; display: grid; place-items: center; color: var(--candor-reward); background: var(--candor-ink); border-radius: 14px; font-size: 17px; font-weight: 800; }
+.soonChip { grid-column: 2; grid-row: 1; padding: 8px 12px; color: var(--candor-secondary); background: var(--candor-card); border: 2px solid var(--candor-secondary); border-radius: 999px; font-size: 13px; font-weight: 800; }
+
+@keyframes hub-fact-text-first { 0%, 14% { opacity: 1; } 25%, 100% { opacity: 0; } }
+@keyframes hub-fact-text-second { 0%, 38% { opacity: 0; } 44%, 54% { opacity: 1; } 65%, 100% { opacity: 0; } }
+
+@media (max-width: 760px) { .grid { grid-template-columns: 1fr; gap: 14px; } .card { min-height: 0; } .description { min-height: 0; } .preview { height: 124px; min-height: 124px; } }
+@media (prefers-reduced-motion: reduce) {
+  .live { transition: none; }
+  .live:hover, .live:active { transform: none; box-shadow: 5px 5px 0 var(--candor-ink); }
+  .card[data-game="fact-or-opinion"] .preview :global(.fact-preview-card-one) { opacity: 1; transform: none; }
+  .card[data-game="fact-or-opinion"] .preview :global(.fact-preview-card-two) { opacity: 0; }
+  .card[data-game="fact-or-opinion"] .preview :global(.fact-preview-card-one text) { animation: none; opacity: 1; }
+  .card[data-game="fact-or-opinion"] .preview :global(.fact-preview-card-two text) { animation: none; opacity: 0; }
+}

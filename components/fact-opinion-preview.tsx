@@ -2,7 +2,7 @@
 
 import { usePreviewActivity } from "./use-preview-activity";
 
-export function FactOpinionPreview() {
+export function FactOpinionPreview({ compact = false }: { compact?: boolean }) {
   const { ref, active } = usePreviewActivity();
 
   return <figure className="game-preview fact-opinion-preview" data-running={active} ref={ref}>
@@ -18,11 +18,11 @@ export function FactOpinionPreview() {
       </g>
       <g className="fact-preview-card fact-preview-card-one">
         <rect x="48" y="15" width="224" height="42" rx="9" />
-        <text x="60" y="40">The library extended its weekend hours.</text>
+        <text x="60" y="40">{compact ? "Library hours grew." : "The library extended its weekend hours."}</text>
       </g>
       <g className="fact-preview-card fact-preview-card-two">
         <rect x="48" y="15" width="224" height="42" rx="9" />
-        <text x="60" y="40">The new schedule is too crowded.</text>
+        <text x="60" y="40">{compact ? "The schedule feels busy." : "The new schedule is too crowded."}</text>
       </g>
     </svg>
     <figcaption>Sort each sentence into Fact or Opinion.</figcaption>
