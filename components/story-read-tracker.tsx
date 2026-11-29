@@ -1,6 +1,6 @@
 "use client";
 
-import { type ReactNode, useCallback, useEffect, useRef, useState } from "react";
+import { type ReactNode, useCallback, useEffect, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { canOfferStreakFreeze, consumeStreakFreeze, getOrCreateAnonymousId, hasLocalSpotLeanAttempt, localDateKey, markStoryRead, readReadingStats, type ReadingStats } from "../lib/client-storage";
 import { isAnonymousUserReady, USER_READY_EVENT } from "./anonymous-user-bootstrap";
@@ -22,6 +22,7 @@ export function StoryReadTracker({ storyId, category, contentDay, digestHref, ga
   children?: ReactNode;
 }) {
   const router = useRouter();
+  const [navigating, startNavigation] = useTransition();
   const sentinelRef = useRef<HTMLDivElement>(null);
   const handled = useRef(false);
   const userReady = useRef(isAnonymousUserReady());
@@ -236,7 +237,7 @@ export function StoryReadTracker({ storyId, category, contentDay, digestHref, ga
 
   function continueReading() {
     exitTo.current = nextStory ? "next" : "digest";
-    router.push(nextStory?.href ?? digestHref.replace(/^\/digest/, "/complete"));
+    startNavigation(() => router.push(nextStory?.href ?? digestHref.replace(/^\/digest/, "/complete")));
   }
 
   function startGame() {
@@ -272,8 +273,8 @@ export function StoryReadTracker({ storyId, category, contentDay, digestHref, ga
     {!showFreezePrompt ? (
       <div className="next-story-action" data-locked={!finished}>
         <p>{finished ? (nextStory ? "Continue your digest" : "That was the final story in today’s digest.") : "Read the article before proceeding"}</p>
-        <button className="primary-button" type="button" disabled={!finished} onClick={continueReading}>
-          {nextStory ? "Next unread story" : "Complete digest"}
+        <button className="primary-button" type="button" disabled={!finished} aria-busy={navigating} onClick={continueReading}>
+          {navigating ? (nextStory ? "Opening story…" : "Opening digest…") : nextStory ? "Next story" : "Complete digest"}
         </button>
       </div>
     ) : null}
