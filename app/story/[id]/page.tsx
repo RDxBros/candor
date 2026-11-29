@@ -10,6 +10,7 @@ import { resolveGameContent } from "../../../lib/game-content";
 import { minimumStoryTimeMs } from "../../../lib/reading-requirements";
 import { getStory } from "../../../lib/stories";
 import { parseSelectedTopics, topicLabel } from "../../../lib/topics";
+import styles from "../../../components/phase3.module.css";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -70,7 +71,7 @@ export default async function StoryPage({ params, searchParams }: StoryPageProps
     new Set(gameSources.map((source) => source.outlet.toLowerCase())).size === gameSources.length;
 
   return (
-    <main id="main-content" className="screen story-screen">
+    <main id="main-content" className={`screen story-screen ${styles.story}`}>
       <StoryHeader digestHref={digestHref} interestsHref={interestsHref} />
 
       <article className="story-article">
@@ -104,7 +105,9 @@ export default async function StoryPage({ params, searchParams }: StoryPageProps
                 {sources.map((source) => {
                   const label = leanLabel(source.bias_label);
                   const url = sourceUrl(source.url);
-                  return (
+                  return url ? (
+                    <TrackedSourceLink key={source.source_id} href={url} outlet={source.outlet} lean={label} storyId={story.id} sourceId={source.source_id} day={day} track />
+                  ) : (
                     <div className="source-entry" key={source.source_id}>
                       <div className="source-meta">
                         <span className="lean-cluster">
@@ -112,9 +115,7 @@ export default async function StoryPage({ params, searchParams }: StoryPageProps
                         </span>
                         <strong>{source.outlet}</strong>
                       </div>
-                      {url ? (
-                        <TrackedSourceLink href={url} outlet={source.outlet} storyId={story.id} sourceId={source.source_id} day={day} track />
-                      ) : <span className="source-link-unavailable">Link not provided</span>}
+                      <span className="source-link-unavailable">Link not provided</span>
                     </div>
                   );
                 })}
@@ -132,17 +133,16 @@ export default async function StoryPage({ params, searchParams }: StoryPageProps
 
           </>
         ) : story.generated?.what_happened ? (
-          <TrackedDetails className="source-disclosure" storyId={story.id} section="sources">
-            <summary>View Sources</summary>
+          <TrackedDetails className="source-disclosure" storyId={story.id} section="sources" label={`View sources (${sources.length})`}>
             <div className="source-list">
               {sources.map((source) => {
                 const url = sourceUrl(source.url);
-                return (
+                return url ? (
+                  <TrackedSourceLink key={source.source_id} href={url} outlet={source.outlet} storyId={story.id} sourceId={source.source_id} day={day} track={false} />
+                ) : (
                   <div className="source-entry" key={source.source_id}>
                     <div className="source-meta"><strong>{source.outlet}</strong></div>
-                    {url ? (
-                      <TrackedSourceLink href={url} outlet={source.outlet} storyId={story.id} sourceId={source.source_id} day={day} track={false} />
-                    ) : <span className="source-link-unavailable">Link not provided</span>}
+                    <span className="source-link-unavailable">Link not provided</span>
                   </div>
                 );
               })}

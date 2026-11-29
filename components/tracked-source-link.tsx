@@ -8,9 +8,10 @@ import { analyticsContext } from "../lib/analytics";
 
 const BADGE_EVENT = "candor:badge-earned";
 
-export function TrackedSourceLink({ href, outlet, storyId, sourceId, day, track }: {
+export function TrackedSourceLink({ href, outlet, lean, storyId, sourceId, day, track }: {
   href: string;
   outlet: string;
+  lean?: string;
   storyId: string;
   sourceId: string;
   day: string;
@@ -33,7 +34,11 @@ export function TrackedSourceLink({ href, outlet, storyId, sourceId, day, track 
   }
 
   return <a className="source-link" href={href} target="_blank" rel="noopener noreferrer" onClick={recordClick} aria-label={`Visit ${outlet} article (opens in a new tab)`}>
-    Visit article <ExternalIcon />
+    <span className="source-link-identity">
+      {lean ? <span className="lean-label" data-lean={lean.toLowerCase()}>{lean}</span> : null}
+      <strong>{outlet}</strong>
+    </span>
+    <span className="source-link-action">Read original <ExternalIcon /></span>
   </a>;
 }
 
