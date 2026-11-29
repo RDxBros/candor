@@ -14,6 +14,15 @@
 .menu :global(.header-menu-trigger) { color: var(--candor-ink); background: var(--candor-card); border: 2px solid var(--candor-ink); border-radius: 12px; }
 .menu :global(.header-menu-panel) { color: var(--candor-ink); background: var(--candor-card); border: 3px solid var(--candor-ink); border-radius: 12px; box-shadow: 4px 4px 0 var(--candor-ink); font-family: var(--candor-font); }
 .menu :global(.header-menu-panel a) { font-weight: 800; }
+.dark { color: var(--candor-card); }
+.dark > header { color: var(--candor-card); }
+.dark .homeControl { color: var(--candor-card); background: transparent; border-color: var(--candor-card); }
+.dark .desktopLinks a { color: var(--candor-card); }
+.dark .menu :global(.header-menu-trigger) { color: var(--candor-card); background: transparent; border-color: var(--candor-card); }
+.dark .menu :global(.header-menu-panel) { color: var(--candor-ink); background: var(--candor-card); }
+.dark .streak :global(.streak-badge) { border-color: var(--candor-card); }
+.dark .homeControl:focus-visible, .dark .desktopLinks a:focus-visible, .dark :global(.header-menu-trigger:focus-visible), .dark :global(.wordmark:focus-visible) { outline-color: var(--candor-card); }
 @media (max-width: 699px), (hover: none) and (pointer: coarse) { .desktopLinks { display: none; } .menu { display: block; } }
 @media (max-width: 360px) { .frame > header { gap: 6px; } .homeControl { padding-inline: 7px; font-size: 13px; } }
+@media (max-width: 360px) { .dark .streak { display: none; } }
 @media (prefers-reduced-motion: reduce) { .homeControl:hover { transform: none; } }

@@ -4,9 +4,11 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { localDateKey, readReadingStats, type ReadingStats } from "../lib/client-storage";
-import { StreakBadge } from "./streak-badge";
-import { HeaderMenu } from "./header-menu";
+import { completionDateLabel, completionStoryDisplay, freezeAvailabilityLine } from "../lib/completion-presentation";
+import { AppHeader } from "./app-header";
+import { CheckIcon } from "./app-icons";
 import { track } from "../lib/analytics";
+import styles from "./completion.module.css";
 
 type CompletionClientProps = {
   day: string;
@@ -39,8 +41,11 @@ export function CompletionClient({ day, topics, requiredStoryIds, extraCount, ex
     return () => window.removeEventListener("candor:reading-updated", refreshStats);
   }, [day, extrasAlreadyIncluded, requiredStoryIds, router, topics]);
 
-  const readToday = stats?.readByDate[localDateKey()]?.length ?? 0;
+  const todayKey = localDateKey();
+  const readToday = stats?.readByDate[todayKey]?.length ?? 0;
+  const storyDisplay = completionStoryDisplay(readToday);
   const interestsHref = day === "day1" ? "/?edit=1" : `/?day=${day}&edit=1`;
+  const freezeLine = freezeAvailabilityLine(stats?.freezesAvailable ?? 0);
   function unlockExtras() {
     track("extend_tapped", { confirmed: true });
     const params = new URLSearchParams({ topics, extra: "1" });
@@ -48,61 +53,60 @@ export function CompletionClient({ day, topics, requiredStoryIds, extraCount, ex
     router.push(`/digest?${params.toString()}`);
   }
 
-  if (!stats) return <main id="main-content" className="screen">
-    <header className="brand-header">
-      <Link className="wordmark" href="/">Candor</Link>
-      <nav className="header-actions desktop-header-actions" aria-label="Main navigation">
-        <Link className="text-action" href="/game/badges">Badges</Link>
-        <Link className="text-action" href="/game">Games</Link>
-      </nav>
-      <HeaderMenu interestsHref={interestsHref} />
-    </header>
-    <section className="centered-state"><p className="muted-copy">Checking today’s progress…</p></section>
+  if (!stats) return <main id="main-content" className={`screen ${styles.completion}`}>
+    <AppHeader interestsHref={interestsHref} dark />
+    <section className={styles.content}><p className={styles.loading}>Checking today’s progress…</p></section>
   </main>;
 
   return (
-    <main id="main-content" className="screen completion-screen">
-      <header className="brand-header">
-        <div className="brand-cluster"><Link className="wordmark" href="/">Candor</Link><StreakBadge /></div>
-        <nav className="header-actions desktop-header-actions" aria-label="Main navigation">
-          <Link className="text-action" href="/game/badges">Badges</Link>
-          <Link className="text-action" href="/game">Games</Link>
-        </nav>
-        <HeaderMenu interestsHref={interestsHref} />
-      </header>
-      <section className="completion-copy">
-        <p className="date-line">{day.replace(/^day/i, "Day ")}</p>
-        <h1>You’re caught up</h1>
-      </section>
+    <main id="main-content" className={`screen ${styles.completion}`}>
+      <AppHeader interestsHref={interestsHref} dark />
+      <div className={styles.content}>
+        <h1 className={styles.title}>You&apos;re caught up.</h1>
 
-      <dl className="completion-stats">
-        <div><dt>Current streak</dt><dd>{stats.streak} {stats.streak === 1 ? "day" : "days"}</dd></div>
-        <div>
-          <dt>Streak freeze</dt>
-          <dd>{stats.freezesAvailable} available</dd>
-        </div>
-        <div><dt>Read today</dt><dd>{readToday}</dd></div>
-        <div><dt>All-time reads</dt><dd>{Math.max(stats.totalStoriesRead, readToday)}</dd></div>
-      </dl>
-
-      {!extrasAlreadyIncluded && extraCount > 0 ? (
-        <section className="extra-gate">
-          {!confirming ? (
-            <button className="secondary-button" type="button" onClick={() => { track("extend_tapped", { confirmed: false }); setConfirming(true); }}>
-              Read up to {Math.min(5, extraCount)} more
-            </button>
-          ) : (
-            <div className="extra-confirm" role="group" aria-label="Confirm extra stories">
-              <p>These are outside your selected interests. Add them to today’s reading?</p>
-              <button className="primary-button" type="button" onClick={unlockExtras}>Yes, show me more</button>
-              <button className="text-button" type="button" onClick={() => setConfirming(false)}>Not today</button>
+        <section className={styles.dropCard} aria-label="Today's drop">
+          <div className={styles.cardTop}>
+            <span>Today&apos;s drop</span>
+            <time dateTime={todayKey}>{completionDateLabel(todayKey)}</time>
+          </div>
+          <p className={styles.storyCount}>{storyDisplay.headline}</p>
+          <div className={styles.checks} aria-hidden="true">
+            {Array.from({ length: storyDisplay.checks }, (_, index) => (
+              <span className={styles.checkTile} style={{ animationDelay: `${260 + index * 50}ms` }} key={index}><CheckIcon /></span>
+            ))}
+            {storyDisplay.remaining > 0 ? <span className={styles.moreCount}>+{storyDisplay.remaining}</span> : null}
+          </div>
+          <div className={styles.cardBottom}>
+            <div className={styles.streakGroup}>
+              <span className={styles.streakPill}>
+                <svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M11.8 1.5 4.5 10h5l-1.3 8.5 7.3-9h-5l1.3-8Z" /></svg>
+                {stats.streak}-day streak
+              </span>
+              {freezeLine ? <span className={styles.freezeLine}>{freezeLine}</span> : null}
             </div>
-          )}
+            <span className={styles.allTime}>{Math.max(stats.totalStoriesRead, readToday)} all-time</span>
+          </div>
         </section>
-      ) : null}
 
-      <div className="completion-actions">
-        <Link className="text-action" href="/?edit=1">Adjust tomorrow’s interests</Link>
+        <div className={styles.actions}>
+          <Link className={styles.primaryAction} href="/game">Play today&apos;s games</Link>
+          {!extrasAlreadyIncluded && extraCount > 0 ? (
+            <section>
+              {!confirming ? (
+                <button className={styles.secondaryAction} type="button" onClick={() => { track("extend_tapped", { confirmed: false }); setConfirming(true); }}>
+                  Read up to {Math.min(5, extraCount)} more
+                </button>
+              ) : (
+                <div className={styles.confirm} role="group" aria-label="Confirm extra stories">
+                  <p>These are outside your selected interests. Add them to today’s reading?</p>
+                  <button className={styles.confirmAction} type="button" onClick={unlockExtras}>Yes, show me more</button>
+                  <button className={styles.cancelAction} type="button" onClick={() => setConfirming(false)}>Not today</button>
+                </div>
+              )}
+            </section>
+          ) : null}
+          <Link className={styles.tertiaryAction} href="/?edit=1">Adjust tomorrow&apos;s interests</Link>
+        </div>
       </div>
     </main>
   );
