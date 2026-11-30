@@ -1,5 +1,7 @@
 .completion {
   --completion-muted: #d9d9d6;
+  --font-body: var(--candor-font);
+  --font-headline: var(--candor-font);
   width: 100%;
   max-width: none;
   min-height: 100vh;
@@ -25,8 +27,8 @@
 .streakGroup { min-width: 0; display: grid; justify-items: start; gap: 8px; }
 .streakPill { min-height: 32px; padding: 6px 10px; display: inline-flex; align-items: center; gap: 5px; color: var(--candor-reward); background: var(--candor-ink); border-radius: 999px; font-size: 13px; font-weight: 800; line-height: 1.15; white-space: nowrap; }
 .streakPill svg { width: 15px; height: 15px; flex: none; }
-.freezeLine { color: var(--candor-secondary); font-size: 13px; font-weight: 600; line-height: 1.2; }
-.allTime { color: var(--candor-secondary); font-size: 15px; font-weight: 600; line-height: 1.2; white-space: nowrap; }
+.freezeLine { color: var(--candor-secondary); font-size: 13px; font-weight: 500; line-height: 1.2; }
+.allTime { color: var(--candor-secondary); font-size: 15px; font-weight: 500; line-height: 1.2; white-space: nowrap; }
 .actions { margin-top: 32px; display: grid; gap: 14px; }
 .primaryAction, .secondaryAction, .tertiaryAction, .confirmAction, .cancelAction { min-height: 44px; display: inline-flex; align-items: center; justify-content: center; text-align: center; font-family: var(--candor-font); font-size: 16px; font-weight: 800; text-decoration: none; cursor: pointer; }
 .primaryAction, .confirmAction { min-height: 60px; padding: 12px 18px; color: var(--candor-ink); background: var(--candor-reward); border: 3px solid var(--candor-reward); border-radius: 16px; }

@@ -1,4 +1,6 @@
 .hub {
+  --font-body: var(--candor-font);
+  --font-headline: var(--candor-font);
   width: min(100%, 1120px);
   min-height: 100vh;
   min-height: 100dvh;
@@ -38,7 +40,7 @@
 .logo :global(.game-logo-question-dot) { fill: var(--candor-reward); }
 .soon .logo { color: var(--candor-secondary); border-color: var(--candor-secondary); }
 .soon .logo :global(.game-logo-accent) { stroke: var(--candor-secondary); }
-.description { min-height: 2.8em; color: var(--candor-secondary); font-size: 15px; font-weight: 600; line-height: 1.4; }
+.description { min-height: 2.8em; color: var(--candor-secondary); font-size: 15px; font-weight: 500; line-height: 1.4; }
 .soon .description { min-height: 0; grid-column: 1 / -1; grid-row: 2; white-space: nowrap; }
 .preview { width: 100%; height: 128px; min-height: 128px; display: block; overflow: hidden; border: 2px solid var(--candor-ink); border-radius: 14px; background: var(--candor-ground); }
 .preview :global(.game-preview) { --game-preview-accent: var(--candor-ink); height: 100%; }

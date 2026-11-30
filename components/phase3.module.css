@@ -1,4 +1,4 @@
-.digest, .story { color: var(--candor-ink); background: var(--candor-ground); font-family: var(--candor-font); }
+.digest, .story { --font-body: var(--candor-font); --font-headline: var(--candor-font); color: var(--candor-ink); background: var(--candor-ground); font-family: var(--candor-font); }
 
 .digest :global(.filter-chip) { min-height: 44px; display: inline-flex; align-items: center; gap: 6px; color: var(--candor-ink); background: var(--candor-card); border: 3px solid var(--candor-ink); font-family: var(--candor-font); font-weight: 800; }
 .digest :global(.filter-chip[data-active="true"]) { color: var(--candor-card); background: var(--candor-ink); }
@@ -12,7 +12,7 @@
 .digest :global(.story-row h2) { grid-column: 1 / -1; grid-row: 2; display: -webkit-box; margin: 12px 0; overflow: hidden; color: var(--candor-ink); font-family: var(--candor-font); font-size: clamp(19px, 5vw, 20px); font-weight: 800; line-height: 1.17; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
 .digest :global(.story-row[data-read="true"] h2) { color: var(--candor-secondary); }
 .digest :global(.story-topic), .story :global(.story-topic) { display: inline-flex; width: fit-content; min-height: 28px; align-items: center; padding: 3px 9px; color: var(--candor-ink); background: var(--candor-card); border: 2px solid var(--candor-ink); border-radius: 999px; font-family: var(--candor-font); font-size: 12px; font-weight: 800; letter-spacing: 0; line-height: 1.15; }
-.digest :global(.story-meta) { grid-column: 1; grid-row: 3; color: var(--candor-secondary); font-size: 13px; font-weight: 600; }
+.digest :global(.story-meta) { grid-column: 1; grid-row: 3; color: var(--candor-secondary); font-size: 13px; font-weight: 500; }
 .digest :global(.story-status) { grid-column: 2; grid-row: 1; gap: 5px; color: var(--candor-ink); font-size: 13px; font-weight: 800; }
 .digest :global(.story-row[data-read="true"] .story-status span) { width: 21px; height: 21px; display: inline-grid; place-items: center; color: var(--candor-ink); background: var(--candor-reward); border: 2px solid var(--candor-ink); border-radius: 50%; font-size: 12px; }
 .digest :global(.empty-state) { padding: 32px 0; }

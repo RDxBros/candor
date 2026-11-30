@@ -1,4 +1,4 @@
-.landing, .landingLoading, .interests, .digest { --phase-font: var(--candor-font); color: var(--candor-ink); background: var(--candor-ground); font-family: var(--phase-font); }
+.landing, .landingLoading, .interests, .digest { --phase-font: var(--candor-font); --font-body: var(--candor-font); --font-headline: var(--candor-font); color: var(--candor-ink); background: var(--candor-ground); font-family: var(--phase-font); }
 .landing, .landingLoading { min-height: 100vh; min-height: 100svh; padding: env(safe-area-inset-top, 0px) max(20px, env(safe-area-inset-right, 0px)) max(24px, env(safe-area-inset-bottom, 0px)) max(20px, env(safe-area-inset-left, 0px)); display: flex; flex-direction: column; }
 .landingHeader { width: min(100%, 760px); margin-inline: auto; }
 .landingBody { width: min(100%, 520px); flex: 1; display: flex; flex-direction: column; margin-inline: auto; padding-top: clamp(16px, 3vh, 32px); }
@@ -21,11 +21,11 @@
 @keyframes hero-front-settle { from { opacity: 0; transform: translate(-10px, 12px) rotate(-1deg) scale(.96); } to { opacity: 1; transform: rotate(-5deg) scale(1); } }
 @keyframes hero-sticker-settle { from { opacity: 0; transform: translateY(8px) rotate(4deg) scale(.9); } to { opacity: 1; transform: rotate(10deg) scale(1); } }
 .landingSteps { margin: 18px 0 0; padding: 0; display: grid; gap: 10px; list-style: none; }
-.landingSteps li { display: flex; align-items: center; gap: 12px; font-size: 17px; font-weight: 600; line-height: 1.2; }
+.landingSteps li { display: flex; align-items: center; gap: 12px; font-size: 17px; font-weight: 500; line-height: 1.2; }
 .landingSteps li span { width: 32px; height: 32px; flex: none; display: grid; place-items: center; color: var(--candor-reward); background: var(--candor-ink); border-radius: 50%; font-size: 15px; font-weight: 800; }
 .landingFooter { width: 100%; margin-top: clamp(24px, 4svh, 40px); }
 .landingAction { width: calc(100% - 5px); min-height: 60px; justify-content: center; gap: 10px; }
-.landingSupport { margin: 12px 0 0; color: var(--candor-secondary); font-size: 15px; font-weight: 600; text-align: center; }
+.landingSupport { margin: 12px 0 0; color: var(--candor-secondary); font-size: 15px; font-weight: 500; text-align: center; }
 .loadingHeadline { display: block; width: 75%; height: 46px; border-radius: 8px; background: var(--candor-ink); opacity: .12; }
 .loadingSteps { display: grid; gap: 16px; margin-top: 18px; }
 .loadingSteps span { display: block; width: 75%; height: 24px; border-radius: 8px; background: var(--candor-ink); opacity: .12; }
