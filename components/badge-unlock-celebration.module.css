@@ -1,0 +1,28 @@
+.modalBackdrop:global(.t-modal-backdrop) { animation: badge-backdrop-in 150ms ease-out both; }
+.modalShell:global(.t-modal) { animation: badge-modal-in 200ms ease-out both; will-change: auto; }
+.content { color: var(--candor-ink); font-family: var(--candor-font); text-align: center; }
+.visual { position: relative; width: 168px; height: 170px; margin: 0 auto 12px; display: grid; place-items: center; }
+.lockedSticker, .earnedSticker { position: absolute; inset: 10px 18px 0; display: grid; place-items: center; }
+.lockedSticker { animation: locked-hide 240ms 560ms both; }
+.earnedSticker { animation: sticker-land 240ms 560ms cubic-bezier(.34, 1.56, .64, 1) both; }
+.ring { position: absolute; top: 22px; left: 22px; width: 124px; height: 124px; border: 6px solid var(--candor-reward); border-radius: 50%; animation: ring-pulse 500ms 800ms ease-out both; }
+.padlock { position: absolute; top: 49px; left: 52px; width: 64px; height: 70px; overflow: visible; color: var(--candor-ink); animation: lock-shake 250ms 150ms ease-in-out both, lock-drop 240ms 560ms ease-in forwards; transform-origin: 50% 90%; }
+.shackle { transform-origin: 47px 30px; animation: shackle-open 160ms 400ms ease-out both; }
+.tag { position: absolute; right: -24px; bottom: 12px; padding: 5px 8px; border: 3px solid var(--candor-ink); border-radius: 999px; color: var(--candor-ink); background: var(--candor-reward); box-shadow: 4px 4px 0 var(--candor-ink); font-size: 15px; font-weight: 800; white-space: nowrap; animation: tag-pop 180ms 800ms cubic-bezier(.34, 1.56, .64, 1) both; }
+.content h2 { margin: 4px 0 8px; font-family: var(--candor-font); font-size: 32px; font-weight: 800; line-height: 1.05; }
+.content p { margin: 0 0 24px; color: var(--candor-secondary); font-size: 16px; font-weight: 500; line-height: 1.4; }
+.dismiss { width: 100%; min-height: 56px; border: 3px solid var(--candor-ink); border-radius: 14px; color: var(--candor-reward); background: var(--candor-ink); box-shadow: var(--candor-primary-shadow); font: inherit; font-size: 17px; font-weight: 800; cursor: pointer; }
+.dismiss:focus-visible { outline: 4px solid var(--candor-ink); outline-offset: 5px; }
+@keyframes badge-backdrop-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes badge-modal-in { from { opacity: 0; transform: scale(.92); } to { opacity: 1; transform: scale(1); } }
+@keyframes locked-hide { from { opacity: 1; } to { opacity: 0; } }
+@keyframes lock-shake { 0% { transform: rotate(0); } 33% { transform: rotate(-8deg); } 66% { transform: rotate(8deg); } 85% { transform: rotate(-5deg); } 100% { transform: rotate(0); } }
+@keyframes shackle-open { from { transform: translateY(0) rotate(0); } to { transform: translateY(-6px) rotate(-30deg); } }
+@keyframes lock-drop { from { opacity: 1; transform: translateY(0); } to { opacity: 0; transform: translateY(24px); } }
+@keyframes sticker-land { 0% { opacity: 0; transform: scale(.85) rotate(-6deg); } 65% { opacity: 1; transform: scale(1.1) rotate(6deg); } 100% { opacity: 1; transform: scale(1) rotate(0); } }
+@keyframes ring-pulse { from { opacity: .9; transform: scale(.6); } to { opacity: 0; transform: scale(1.6); } }
+@keyframes tag-pop { from { opacity: 0; transform: rotate(8deg) scale(.6); } to { opacity: 1; transform: rotate(8deg) scale(1); } }
+@media (prefers-reduced-motion: reduce) {
+  .modalBackdrop:global(.t-modal-backdrop), .modalShell:global(.t-modal), .earnedSticker, .tag { animation: badge-backdrop-in 150ms ease-out both; }
+  .lockedSticker, .padlock, .ring { display: none; animation: none; }
+}

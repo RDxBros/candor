@@ -1,4 +1,4 @@
-import { BADGE_DEFINITIONS, bullseyeQualifies, explorerProgress, type BadgeId } from "./badges";
+import { BADGE_DEFINITIONS, bullseyeQualifies, explorerProgress, knowItAllQualifies, onARollQualifies, type BadgeId } from "./badges";
 import { supabaseRequest } from "./supabase-server";
 
 type EarnedBadge = { badge_id: BadgeId; earned_at: string };
@@ -31,6 +31,24 @@ export async function evaluateBullseyeBadge(anonymousId: string, roundId: string
   const qualifies = bullseyeQualifies({ correct, total: attempts.length, mode: "scored" });
   const newlyEarned = qualifies ? await awardBadge(anonymousId, "sharp_eye") : null;
   return { qualifies, newlyEarned, correct, total: attempts.length };
+}
+
+export async function evaluateKnowItAllBadge(anonymousId: string, roundId: string) {
+  const roundQuery = new URLSearchParams({ id: `eq.${roundId}`, anonymous_id: `eq.${anonymousId}`, game_type: "eq.fact_opinion", mode: "eq.scored", select: "id,card_pairs,mode" });
+  const rounds = await supabaseRequest<Array<{ id: string; card_pairs: unknown[]; mode: "scored" | "practice" }>>(`/rest/v1/game_rounds?${roundQuery}`);
+  const expected = Array.isArray(rounds[0]?.card_pairs) ? rounds[0].card_pairs.length : 0;
+  if (!rounds[0] || expected === 0) return { qualifies: false, newlyEarned: null };
+  const attemptQuery = new URLSearchParams({ round_id: `eq.${roundId}`, anonymous_id: `eq.${anonymousId}`, game_type: "eq.fact_opinion", mode: "eq.scored", select: "is_correct" });
+  const attempts = await supabaseRequest<Array<{ is_correct: boolean }>>(`/rest/v1/game_attempts?${attemptQuery}`);
+  const qualifies = knowItAllQualifies({ correct: attempts.filter((attempt) => attempt.is_correct).length, total: attempts.length, expected, mode: rounds[0].mode });
+  const newlyEarned = qualifies ? await awardBadge(anonymousId, "know_it_all") : null;
+  return { qualifies, newlyEarned };
+}
+
+export async function evaluateOnARollBadge(anonymousId: string, streak: number) {
+  const qualifies = onARollQualifies(streak);
+  const newlyEarned = qualifies ? await awardBadge(anonymousId, "on_a_roll") : null;
+  return { qualifies, newlyEarned };
 }
 
 export async function badgeOverview(anonymousId: string) {

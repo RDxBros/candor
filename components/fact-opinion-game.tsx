@@ -28,6 +28,7 @@ import { analyticsContext, track, VisibleTimer } from "../lib/analytics";
 import { AppHeader } from "./app-header";
 import { factOpinionScoreLine } from "../lib/play-copy";
 import { topicLabel } from "../lib/topics";
+import { BadgeUnlockCelebration } from "./badge-unlock-celebration";
 
 type StoredState = {
   contentRoundId: string;
@@ -139,6 +140,7 @@ export function FactOpinionGame({ rounds, story, currentDay, mode, selectedTopic
   const [locked, setLocked] = useState(false);
   const [saved, setSaved] = useState(false);
   const [saveDelayed, setSaveDelayed] = useState(false);
+  const [knowItAllEarned, setKnowItAllEarned] = useState(false);
   const [roundId, setRoundId] = useState<string | null>(null);
   const [practiceRoundId, setPracticeRoundId] = useState<string | null>(null);
   const [drag, setDrag] = useState<DragState>(null);
@@ -339,6 +341,8 @@ export function FactOpinionGame({ rounds, story, currentDay, mode, selectedTopic
         })
       });
       if (!response.ok) throw new Error(`Save failed with ${response.status}`);
+      const payload = await response.json() as { newlyEarned?: { badge_id?: string } | null };
+      if (payload.newlyEarned?.badge_id === "know_it_all") setKnowItAllEarned(true);
       setSaveDelayed(false);
       setSaved(true);
     } catch (error) {
@@ -536,5 +540,6 @@ export function FactOpinionGame({ rounds, story, currentDay, mode, selectedTopic
       onClose={closeBucketSheet}
       onReturn={(id) => { closeBucketSheet(); place(id, null); }}
     /> : null}
+    {knowItAllEarned ? <BadgeUnlockCelebration badgeId="know_it_all" onDismiss={() => setKnowItAllEarned(false)} /> : null}
   </section>;
 }

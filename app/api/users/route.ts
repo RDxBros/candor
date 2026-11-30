@@ -1,6 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import { isSupabaseConfigured, supabaseRequest } from "../../../lib/supabase-server";
 import { readRefreshedUser } from "../../../lib/user-stats-server";
+import { evaluateOnARollBadge } from "../../../lib/badges-server";
+import { logServerEvent } from "../../../lib/analytics-server";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -74,7 +76,9 @@ export async function POST(request: NextRequest) {
     });
 
     const user = await readRefreshedUser(body.anonymous_id);
-    return NextResponse.json({ ok: true, user });
+    const newlyEarned = user ? (await evaluateOnARollBadge(body.anonymous_id, user.streak_count)).newlyEarned : null;
+    if (newlyEarned) logServerEvent({ anonymousId: body.anonymous_id, eventName: "badge_earned", properties: { badge_id: newlyEarned.badge_id } });
+    return NextResponse.json({ ok: true, user, newlyEarned });
   } catch (error) {
     console.error("Unable to sync anonymous user:", error);
     return NextResponse.json({ error: "Unable to sync user stats" }, { status: 500 });

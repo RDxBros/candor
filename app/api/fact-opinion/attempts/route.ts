@@ -4,6 +4,7 @@ import { factOpinionAttemptRows, type FactOpinionPlacements } from "../../../../
 import { isSupabaseConfigured, supabaseRequest } from "../../../../lib/supabase-server";
 import { logServerEvent, type AnalyticsContext } from "../../../../lib/analytics-server";
 import { resolveContentDay } from "../../../../lib/content-day";
+import { evaluateKnowItAllBadge } from "../../../../lib/badges-server";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -84,6 +85,7 @@ export async function POST(request: NextRequest) {
     const rows = factOpinionAttemptRows({ anonymousId, round, order, placements, mode, roundId, practiceRoundId, attemptMeta });
     let inserted: StoredAttempt[] = [];
     let firstCompletion = true;
+    let newlyEarned: { badge_id: string; earned_at: string } | null = null;
     if (mode === "scored") {
       const existingQuery = new URLSearchParams({
         anonymous_id: `eq.${anonymousId}`, game_type: "eq.fact_opinion", mode: "eq.scored",
@@ -99,13 +101,15 @@ export async function POST(request: NextRequest) {
       await supabaseRequest(`/rest/v1/game_rounds?id=eq.${roundId}&anonymous_id=eq.${anonymousId}`, {
         method: "PATCH", headers: { Prefer: "return=minimal" }, body: JSON.stringify({ completed_at: new Date().toISOString() })
       });
+      newlyEarned = (await evaluateKnowItAllBadge(anonymousId, roundId!)).newlyEarned;
     } else {
       inserted = await supabaseRequest<StoredAttempt[]>("/rest/v1/game_attempts", {
         method: "POST", headers: { Prefer: "return=representation" }, body: JSON.stringify(rows)
       });
     }
     if (mode === "practice" || firstCompletion) logServerEvent({ anonymousId, eventName: "game_completed", properties: { game_type: "fact_opinion", mode, answers_count: rows.length, correct_count: rows.filter((row) => row.is_correct).length, duration_ms: durationMs, moves }, context: analytics });
-    return NextResponse.json({ attempts: inserted }, { status: 201 });
+    if (newlyEarned) logServerEvent({ anonymousId, eventName: "badge_earned", properties: { badge_id: newlyEarned.badge_id }, context: analytics });
+    return NextResponse.json({ attempts: inserted, newlyEarned }, { status: 201 });
   } catch (error) {
     console.error("Unable to save Fact or Opinion attempts:", error);
     return NextResponse.json({ error: "Unable to save answers" }, { status: 500 });

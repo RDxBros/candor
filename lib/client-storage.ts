@@ -213,6 +213,9 @@ export async function syncUserStats(stats = readReadingStats()) {
     });
     if (!response.ok) return null;
     const payload = await response.json();
+    if (payload.newlyEarned?.badge_id === "on_a_roll") {
+      window.dispatchEvent(new CustomEvent("candor:badge-earned", { detail: { badgeId: "on_a_roll" } }));
+    }
     return payload.user ? applyServerUser(payload.user, stats) : stats;
   } catch {
     return null;

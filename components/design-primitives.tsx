@@ -54,14 +54,16 @@ export function DesignHeading({ children, level = 1, className = "", id }: { chi
   return <Tag id={id} className={`${styles.heading} ${className}`}>{children}</Tag>;
 }
 
-export function DesignDialogShell({ children, labelId, descriptionId, onDismiss, kind = "sheet" }: {
+export function DesignDialogShell({ children, labelId, descriptionId, onDismiss, kind = "sheet", className = "", backdropClassName = "" }: {
   children: ReactNode;
   labelId: string;
   descriptionId?: string;
   onDismiss: () => void;
   kind?: "sheet" | "modal";
+  className?: string;
+  backdropClassName?: string;
 }) {
-  return <Modal labelId={labelId} descriptionId={descriptionId} onDismiss={onDismiss} className={`${styles.dialog} ${kind === "sheet" ? styles.sheet : styles.modal}`} backdropClassName={kind === "modal" ? styles.centerBackdrop : ""}>
+  return <Modal labelId={labelId} descriptionId={descriptionId} onDismiss={onDismiss} className={`${styles.dialog} ${kind === "sheet" ? styles.sheet : styles.modal} ${className}`} backdropClassName={`${kind === "modal" ? styles.centerBackdrop : ""} ${backdropClassName}`}>
     {children}
   </Modal>;
 }

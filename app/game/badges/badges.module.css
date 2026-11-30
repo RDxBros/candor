@@ -1,0 +1,21 @@
+.page { --font-body: var(--candor-font); --font-headline: var(--candor-font); width: min(100%, 760px); min-height: 100vh; min-height: 100dvh; margin: 0 auto; padding: 0 max(22px, env(safe-area-inset-right)) max(40px, env(safe-area-inset-bottom)) max(22px, env(safe-area-inset-left)); color: var(--candor-ink); background: var(--candor-ground); font-family: var(--candor-font); }
+.heading { margin: clamp(16px, 3vh, 28px) 0 14px; font-family: var(--candor-font); font-size: clamp(40px, 9vw, 56px); font-weight: 800; line-height: .96; letter-spacing: -.045em; }
+.progressBlock { margin-bottom: 20px; }
+.progressBlock > p:first-child { margin: 0 0 8px; font-size: 15px; font-weight: 600; }
+.progressTrack { width: 100%; height: 10px; overflow: hidden; border: 3px solid var(--candor-ink); border-radius: 999px; background: var(--candor-card); }
+.progressTrack span { display: block; height: 100%; background: var(--candor-reward); }
+.emptyCopy { margin: 12px 0 0; color: var(--candor-secondary); font-size: 15px; font-weight: 500; line-height: 1.4; }
+.grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+.cell { appearance: none; width: 100%; min-width: 0; min-height: 135px; padding: 6px 0; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 12px; border: 0; color: var(--candor-ink); background: transparent; font: inherit; cursor: pointer; }
+.cell:focus-visible, .close:focus-visible { outline: 4px solid var(--candor-ink); outline-offset: 3px; border-radius: 14px; }
+.cell strong { max-width: 100%; font-family: var(--candor-font); font-size: 15px; font-weight: 800; line-height: 1.15; text-align: center; }
+.lockedName { color: var(--candor-secondary); }
+.earnedName { color: var(--candor-ink); }
+.sheetContent { position: relative; font-family: var(--candor-font); touch-action: pan-y; }
+.sheetHandle { width: 40px; height: 4px; margin: -8px auto 20px; display: block; border-radius: 4px; background: var(--candor-secondary); }
+.close { position: absolute; top: 4px; right: 0; width: 44px; height: 44px; border: 0; background: transparent; color: var(--candor-ink); font: inherit; font-size: 28px; cursor: pointer; }
+.sheetContent :global([data-badge]) { margin: 0 auto; }
+.sheetContent h2 { margin: 18px 0 4px; font-family: var(--candor-font); font-size: 30px; font-weight: 800; line-height: 1.05; text-align: center; }
+.sheetContent p { margin: 12px 0 0; color: var(--candor-secondary); font-size: 16px; font-weight: 500; line-height: 1.4; text-align: center; }
+.sheetContent .status { margin-top: 0; font-size: 14px; font-weight: 700; }
+@media (min-width: 400px) { .grid[data-three-columns="true"] { grid-template-columns: repeat(3, minmax(0, 1fr)); } }

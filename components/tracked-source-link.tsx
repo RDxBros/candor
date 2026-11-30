@@ -5,6 +5,7 @@ import { getOrCreateAnonymousId } from "../lib/client-storage";
 import { ExternalIcon } from "./app-icons";
 import { BadgeUnlockCelebration } from "./badge-unlock-celebration";
 import { analyticsContext } from "../lib/analytics";
+import { BADGE_DEFINITIONS, type BadgeId } from "../lib/badges";
 
 const BADGE_EVENT = "candor:badge-earned";
 
@@ -29,7 +30,7 @@ export function TrackedSourceLink({ href, outlet, lean, storyId, sourceId, day, 
     }).then(async (response) => {
       if (!response.ok) throw new Error(`Source click failed with ${response.status}`);
       const payload = await response.json() as { newlyEarned?: { badge_id?: string } | null };
-      if (payload.newlyEarned?.badge_id === "explorer") window.dispatchEvent(new Event(BADGE_EVENT));
+      if (payload.newlyEarned?.badge_id === "explorer") window.dispatchEvent(new CustomEvent(BADGE_EVENT, { detail: { badgeId: "explorer" } }));
     }).catch((error) => console.error("Unable to record source click:", error));
   }
 
@@ -43,20 +44,22 @@ export function TrackedSourceLink({ href, outlet, lean, storyId, sourceId, day, 
 }
 
 export function BadgeToastHost() {
-  const [visible, setVisible] = useState(false);
+  const [visible, setVisible] = useState<BadgeId | null>(null);
   useEffect(() => {
-    let pendingWhileHidden = false;
-    const show = () => {
+    let pendingWhileHidden: BadgeId | null = null;
+    const show = (event: Event) => {
+      const badgeId = (event as CustomEvent<{ badgeId?: BadgeId }>).detail?.badgeId;
+      if (!badgeId || !BADGE_DEFINITIONS[badgeId]) return;
       if (document.hidden) {
-        pendingWhileHidden = true;
+        pendingWhileHidden = badgeId;
         return;
       }
-      setVisible(true);
+      setVisible(badgeId);
     };
     const showWhenVisible = () => {
       if (!document.hidden && pendingWhileHidden) {
-        pendingWhileHidden = false;
-        setVisible(true);
+        setVisible(pendingWhileHidden);
+        pendingWhileHidden = null;
       }
     };
     window.addEventListener(BADGE_EVENT, show);
@@ -66,5 +69,5 @@ export function BadgeToastHost() {
       document.removeEventListener("visibilitychange", showWhenVisible);
     };
   }, []);
-  return visible ? <BadgeUnlockCelebration badgeId="explorer" onDismiss={() => setVisible(false)} /> : null;
+  return visible ? <BadgeUnlockCelebration badgeId={visible} onDismiss={() => setVisible(null)} /> : null;
 }

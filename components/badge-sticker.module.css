@@ -1,0 +1,21 @@
+.sticker { --rest-rotation: -4deg; position: relative; width: 96px; height: 96px; flex: none; display: block; transform: rotate(var(--rest-rotation)); }
+.sticker[data-badge="sharp_eye"] { --rest-rotation: 3deg; }
+.sticker[data-badge="know_it_all"] { --rest-rotation: -2deg; }
+.sticker[data-badge="on_a_roll"] { --rest-rotation: 5deg; }
+.sticker svg { width: 100%; height: 100%; overflow: visible; }
+.shape { fill: var(--candor-reward); stroke: var(--candor-ink); stroke-width: 3; stroke-linejoin: round; }
+.sticker[data-badge="sharp_eye"] .shape, .sticker[data-badge="on_a_roll"] .shape { fill: var(--candor-ink); }
+.shadow .shape { fill: var(--candor-ink) !important; stroke: var(--candor-ink); }
+.icon { fill: none; stroke: var(--candor-ink); stroke-width: 3.5; stroke-linecap: round; stroke-linejoin: round; }
+.iconDot { fill: var(--candor-ink); }
+.sticker[data-badge="sharp_eye"] .icon, .sticker[data-badge="on_a_roll"] .icon { stroke: var(--candor-card); }
+.sticker[data-badge="sharp_eye"] .iconDot, .sticker[data-badge="on_a_roll"] .iconDot { fill: var(--candor-card); }
+.sticker[data-earned="false"] .shape { fill: var(--candor-ground); stroke: var(--candor-secondary); stroke-width: 2; stroke-dasharray: 5 4; }
+.sticker[data-earned="false"] .icon { stroke: var(--candor-secondary); opacity: .35; }
+.sticker[data-earned="false"] .iconDot { fill: var(--candor-secondary); opacity: .35; }
+.lock { position: absolute; right: 0; bottom: 3px; width: 25px; height: 25px; padding: 3px; display: grid; place-items: center; border: 2px solid var(--candor-secondary); border-radius: 7px; color: var(--candor-secondary); background: var(--candor-ground); }
+.lock svg { width: 100%; height: 100%; }
+.large { width: 132px; height: 132px; }
+.wiggle { animation: sticker-wiggle 400ms ease-in-out both; will-change: transform; }
+@keyframes sticker-wiggle { 0%, 100% { transform: rotate(var(--rest-rotation)); } 25%, 75% { transform: rotate(calc(var(--rest-rotation) - 4deg)); } 50% { transform: rotate(calc(var(--rest-rotation) + 4deg)); } }
+@media (prefers-reduced-motion: reduce) { .wiggle { animation: sticker-fade 150ms ease-out both; } @keyframes sticker-fade { from { opacity: 0; } to { opacity: 1; } } }

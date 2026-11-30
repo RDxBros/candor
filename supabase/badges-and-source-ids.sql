@@ -117,7 +117,7 @@ create table if not exists public.source_link_clicks (
 
 create table if not exists public.badges (
   anonymous_id uuid not null references public.users(anonymous_id) on delete cascade,
-  badge_id text not null check (badge_id in ('explorer', 'sharp_eye')),
+  badge_id text not null check (badge_id in ('explorer', 'sharp_eye', 'know_it_all', 'on_a_roll')),
   earned_at timestamptz not null default now(),
   primary key (anonymous_id, badge_id)
 );
