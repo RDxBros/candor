@@ -7,7 +7,7 @@ import { automaticGuessTransition, resumeLockedStory, storySegment } from "../li
 import { buildPracticeStoryRound, buildStoryRound, roundUsesEveryAvailableExcerpt, type StoredSourceOrders } from "../lib/lean-game-rounds";
 import type { Lean, LeanGameCard } from "../lib/lean-game-pool";
 import type { TopicValue } from "../lib/topics";
-import { gameModeEffects, practiceResultPresentation, practiceRoundStorageKey, practiceStoryBreakdown, previousPracticeStoriesKey, scoredRoundStorageKey } from "../lib/practice-mode";
+import { gameModeEffects, practiceRoundStorageKey, practiceStoryBreakdown, previousPracticeStoriesKey, scoredRoundStorageKey } from "../lib/practice-mode";
 import {
   getOrCreateAnonymousId,
   markLocalGameAttemptSynced,
@@ -16,8 +16,11 @@ import {
   saveLocalGameAttempt
 } from "../lib/client-storage";
 import { CheckIcon, XIcon } from "./app-icons";
+import { AppHeader } from "./app-header";
 import { BadgeUnlockCelebration } from "./badge-unlock-celebration";
 import { analyticsContext, track, VisibleTimer } from "../lib/analytics";
+import { PLAY_SCORE_LINES } from "../lib/play-copy";
+import { topicLabel } from "../lib/topics";
 
 type RoundPhase = "guess" | "reveal";
 
@@ -519,13 +522,19 @@ export function LeanGuessingGame({ cards, currentDay, preferredStoryId, mode, se
   if (!round) return <section className="lean-game game-placeholder" aria-hidden="true"><div className="loading-line loading-label" /><div className="loading-line loading-copy" /></section>;
   if (!round.length) return <section className="game-round-result empty-state"><p className="eyebrow">{mode === "practice" ? "Practice" : "You’re all caught up!"}</p><h2>{mode === "practice" ? "No eligible stories yet" : "No new stories available"}</h2><p>{mode === "practice" ? "Practice will be available when the story pool has eligible framing excerpts." : "You have played every eligible story currently in the pool."}</p><button className="primary-button" type="button" onClick={finishRound}>Done</button></section>;
   if (mode === "scored" && !roundId) return <section className="game-round-result empty-state"><p className="eyebrow">Round not started</p><h2>Couldn’t start this round</h2><p>Your cards are still selected, but scoring requires a secure round from the server.</p><button className="primary-button" type="button" onClick={() => window.location.reload()}>Try again</button></section>;
-  const practicePresentation = practiceResultPresentation();
   const practiceBreakdown = round ? practiceStoryBreakdown(round, (card) => Boolean(attempts[cardKey(card)]?.is_correct)) : [];
-  if (roundFinished) return <section className="game-round-result">
-    <p className="eyebrow">{mode === "practice" ? practicePresentation.label : "Round complete!"}</p><h2>{correctCount}/{round.length} correct</h2>
-    {mode === "practice" ? <p>{practicePresentation.note}</p> : null}
-    {mode === "scored" ? <p>{correctCount === round.length ? "Perfect round!" : correctCount >= Math.ceil(round.length / 2) ? "Nice read! Your framing instincts are getting sharper." : "Good practice! Every excerpt builds your eye for framing."}</p> : null}
-    <div className="round-result-meter" aria-label={`${correctCount} of ${round.length} correct`}>{round.map((card) => <span key={cardKey(card)} data-correct={attempts[cardKey(card)]?.is_correct} />)}</div>
+  if (roundFinished) return <section className="game-round-result spot-lean-result">
+    <AppHeader dark interestsHref={dayOverride ? `/?day=${encodeURIComponent(dayOverride)}&edit=1` : "/?edit=1"} />
+    {mode === "practice" ? <span className="result-practice-chip">Practice round</span> : null}
+    <h2>{PLAY_SCORE_LINES[Math.min(correctCount, 3)]}</h2>
+    <article className="spot-result-card" aria-label={`${correctCount} of ${round.length} correct`}>
+      <div className="spot-result-card-top"><span>Spot the Lean</span>{round[0]?.category ? <span className="spot-result-topic">{topicLabel(round[0].category)}</span> : null}</div>
+      <div className="spot-result-score-row"><div className="round-result-meter" aria-hidden="true">{round.map((card, index) => <span key={cardKey(card)} style={{ "--tile-index": index } as CSSProperties} data-correct={attempts[cardKey(card)]?.is_correct} data-lean={card.biasLabel} />)}</div><strong>{correctCount}/{round.length}</strong></div>
+      <ul className="spot-result-outlets">{round.map((card) => {
+        const correct = Boolean(attempts[cardKey(card)]?.is_correct);
+        return <li key={cardKey(card)}><strong>{card.outlet}</strong><span className="lean-label" data-lean={card.biasLabel}>{titleCase(card.biasLabel)}</span><span className="spot-result-mark" role="img" aria-label={correct ? "Correct" : "Incorrect"}>{correct ? <CheckIcon /> : <XIcon />}</span></li>;
+      })}</ul>
+    </article>
     {mode === "practice" ? <ul className="practice-story-breakdown" aria-label="Practice results by story">{practiceBreakdown.map((story) => <li key={story.storyId}><span>{story.headline}</span><strong>{story.correct}/{story.total}</strong></li>)}</ul> : null}
     {mode === "practice" ? <div className="practice-result-actions"><button className="primary-button" type="button" onClick={practiceAgain}>Practice again</button><button className="secondary-button" type="button" onClick={finishRound}>Done</button></div> : <div className="practice-result-actions"><button className="primary-button" type="button" disabled={!hasAnotherScoredStory} onClick={() => startNextRound("scored")}>Another story</button><button className="secondary-button" type="button" onClick={() => startNextRound("practice")}>Practice</button></div>}
     {mode === "scored" && bullseyeEarned ? <BadgeUnlockCelebration badgeId="sharp_eye" onDismiss={() => setBullseyeEarned(false)} /> : null}
@@ -535,7 +544,13 @@ export function LeanGuessingGame({ cards, currentDay, preferredStoryId, mode, se
   const attempt = attempts[cardKey(current)];
   const segment = storySegment(round, currentIndex);
   const excerptInStory = segment.position;
-  const cardStyle = drag.active ? { transform: `translate3d(${drag.x}px, ${drag.y}px, 0) rotate(${drag.x / 28}deg)`, "--drag-x": `${drag.x}`, "--drag-y": `${drag.y}` } as CSSProperties : undefined;
+  const draggedHorizontally = Math.abs(drag.x) >= SWIPE_THRESHOLD && Math.abs(drag.x) > Math.abs(drag.y) * 0.85;
+  const draggedUpward = drag.y <= -SWIPE_THRESHOLD && Math.abs(drag.y) > Math.abs(drag.x) * 0.8;
+  const approachLean: Lean | null = drag.active ? draggedHorizontally ? drag.x < 0 ? "left" : "right" : draggedUpward ? "center" : null : null;
+  const pull = approachLean ? Math.min(24, Math.max(0, ((approachLean === "center" ? -drag.y : Math.abs(drag.x)) - SWIPE_THRESHOLD) * 0.42)) : 0;
+  const visualX = drag.x + (approachLean === "left" ? -pull : approachLean === "right" ? pull : 0);
+  const visualY = drag.y - (approachLean === "center" ? pull : 0);
+  const cardStyle = drag.active ? { transform: `translate3d(${visualX}px, ${visualY}px, 0) rotate(${drag.x / 28}deg)`, "--drag-x": `${drag.x}`, "--drag-y": `${drag.y}` } as CSSProperties : undefined;
   const actionLabel = currentIndex < segment.end ? "Next explanation" : "See round results";
   const autoAdvancing = !revealed && Boolean(currentAttempt);
 
@@ -550,16 +565,15 @@ export function LeanGuessingGame({ cards, currentDay, preferredStoryId, mode, se
     </header>
 
     <div className="swipe-stage" data-revealed={revealed}>
-      {!revealed && !currentAttempt ? <div className="swipe-direction-hints" aria-hidden="true"><span data-direction="left">← Left</span><span data-direction="center">↑ Center</span><span data-direction="right">Right →</span></div> : null}
-      <article ref={cardElement} className="game-swipe-card" data-revealed={revealed} data-correct={revealed ? attempt?.is_correct : undefined} data-dragging={drag.active} data-lean={current.biasLabel} style={cardStyle} onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={onPointerEnd} onPointerCancel={onPointerEnd}>
+      {!revealed && !currentAttempt ? <div className="swipe-direction-hints" aria-hidden="true"><span data-direction="left" data-active={approachLean === "left"}>← Left</span><span data-direction="center" data-active={approachLean === "center"}>↑ Center</span><span data-direction="right" data-active={approachLean === "right"}>Right →</span></div> : null}
+      <article ref={cardElement} className="game-swipe-card" data-revealed={revealed} data-correct={revealed ? attempt?.is_correct : undefined} data-dragging={drag.active} data-approach={approachLean ?? undefined} data-lean={current.biasLabel} style={cardStyle} onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={onPointerEnd} onPointerCancel={onPointerEnd}>
         <header className="swipe-card-header">
           <div><span className="eyebrow">Excerpt {excerptInStory + 1} of {segment.total}</span></div>
-          {revealed ? <div className="revealed-outlet"><span>Outlet shown</span><strong id="lean-game-title">{current.outlet}</strong></div> : <span className="swipe-card-cue">{currentAttempt ? `You picked ${titleCase(currentAttempt.guessed_lean)}` : "Swipe or tap"}</span>}
+          {revealed ? <div className="revealed-outlet"><span className="lean-label" data-lean={current.biasLabel}>{titleCase(current.biasLabel)}</span><strong id="lean-game-title">{current.outlet}</strong></div> : <span className="swipe-card-cue" data-approach={approachLean ?? undefined}>{currentAttempt ? `You picked ${titleCase(currentAttempt.guessed_lean)}` : approachLean ? titleCase(approachLean) : "Swipe or tap"}</span>}
         </header>
+        {revealed && attempt ? <p className="swipe-card-outcome"><span className="round-answer-badge" data-correct={attempt.is_correct}>{attempt.is_correct ? <CheckIcon /> : <XIcon />}<span className="sr-only">{attempt.is_correct ? "Correct" : "Incorrect"}</span></span><span>You said <strong>{titleCase(attempt.guessed_lean)}</strong></span></p> : null}
         <blockquote className="swipe-card-excerpt">{revealed ? <HighlightedPassage text={passage} terms={current.terms} startDelay={attempt?.is_correct ? 520 : 260} /> : passage}</blockquote>
         {revealed && attempt ? <div className="swipe-card-reveal">
-          <span className="round-answer-badge" data-correct={attempt.is_correct}>{attempt.is_correct ? <CheckIcon /> : <XIcon />}{attempt.is_correct ? "Correct!" : "Not quite"}</span>
-          <p>You chose <strong>{titleCase(attempt.guessed_lean)}</strong>. This source is <span className="lean-label" data-lean={current.biasLabel}>{titleCase(current.biasLabel)}</span></p>
           <p className="swipe-card-explanation">{explanationFor(current)}</p>
         </div> : null}
       </article>

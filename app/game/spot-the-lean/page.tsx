@@ -7,6 +7,7 @@ import { resolveContentDay } from "../../../lib/content-day";
 import { buildLeanGamePool } from "../../../lib/lean-game-pool";
 import { filterStoriesForTopics } from "../../../lib/game-topic-scope";
 import { parseSelectedTopics } from "../../../lib/topics";
+import styles from "./spot-lean.module.css";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -30,7 +31,7 @@ export default async function SpotTheLeanPage({ searchParams }: { searchParams: 
   const cards = mode ? filterStoriesForTopics(allCards.map((card) => ({ ...card, id: card.storyId })), selectedTopics, topicFallback) : allCards;
 
   return (
-    <main id="main-content" className={`screen game-screen spot-lean-screen${mode ? "" : " spot-lean-home-screen"}`}>
+    <main id="main-content" className={`screen game-screen spot-lean-screen ${styles.root}${mode ? "" : " spot-lean-home-screen"}`}>
       <header className="brand-header">
         <div className="brand-cluster">
           <Link className="wordmark" href="/">Candor</Link>
