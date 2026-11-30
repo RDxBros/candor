@@ -17,7 +17,7 @@ export const GAME_CATALOG: GameCatalogItem[] = [
   {
     id: "spot-the-lean",
     name: "Spot the Lean",
-    description: "Guess which way each outlet leans from a short excerpt.",
+    description: "Guess each outlet's lean.",
     href: "/game/spot-the-lean",
     status: "available",
     statusLabel: "Available now",
@@ -27,7 +27,7 @@ export const GAME_CATALOG: GameCatalogItem[] = [
   {
     id: "fact-or-opinion",
     name: "Fact or Opinion",
-    description: "Sort statements from news stories into fact or opinion.",
+    description: "Sort fact from opinion.",
     href: "/game/fact-or-opinion",
     status: "available",
     statusLabel: "Available now",
@@ -36,7 +36,7 @@ export const GAME_CATALOG: GameCatalogItem[] = [
   {
     id: "clickbait-detector",
     name: "Clickbait Detector",
-    description: "Spot clickbait in a headline.",
+    description: "Spot the clickbait headline.",
     status: "coming_soon",
     statusLabel: "Coming Soon!",
     level: 3
