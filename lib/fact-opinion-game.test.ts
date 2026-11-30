@@ -111,20 +111,19 @@ test("result ordering puts wrong cards before correct cards", async () => {
   assert.deepEqual(ordered.slice(0, 2), content.items.slice(0, 2).map((item) => item.id));
 });
 
-test("placed-chip actions stay separate and reveal no correctness before Check", async () => {
+test("bucket count opens the full list with the existing move-back action", async () => {
   const component = await readFile(new URL("../components/fact-opinion-game.tsx", import.meta.url), "utf8");
-  assert.match(component, /aria-label=\{`Move back to tray: \$\{item\.text\}`\}/);
-  assert.match(component, /aria-label="View full sentence"/);
-  assert.match(component, /\{!expanded && truncated \? <button/);
-  assert.match(component, /onClick=\{onReturn\}/);
-  assert.match(component, /onClick=\{\(\) => bodyRef\.current && onView\(bodyRef\.current\)\}/);
-  assert.doesNotMatch(component.slice(component.indexOf("function PlacedCardChip"), component.indexOf("function SentenceSheet")), /is_correct|correct_answer|explanation/);
+  assert.match(component, /className="fact-opinion-bin-count"/);
+  assert.match(component, /onClick=\{\(\) => setViewingBucket\(answer\)\}/);
+  assert.match(component, /aria-label=\{`Move back to list: \$\{item\.text\}`\}/);
+  assert.doesNotMatch(component, /className="fact-opinion-placed-chip"|className="fact-opinion-chip-view"/);
 });
 
-test("compact list shrinks in original order and the complete state grows the boxes without overlap", async () => {
-  const [component, styles] = await Promise.all([
+test("compact list shrinks in original order and the completed layout keeps fixed buckets", async () => {
+  const [component, styles, polishedStyles] = await Promise.all([
     readFile(new URL("../components/fact-opinion-game.tsx", import.meta.url), "utf8"),
-    readFile(new URL("../app/globals.css", import.meta.url), "utf8")
+    readFile(new URL("../app/globals.css", import.meta.url), "utf8"),
+    readFile(new URL("../app/game/fact-or-opinion/fact-opinion.module.css", import.meta.url), "utf8")
   ]);
   const content = await round();
   const order = content.items.map((item) => item.id);
@@ -141,7 +140,6 @@ test("compact list shrinks in original order and the complete state grows the bo
   assert.match(component, /\{unplacedIds\.map\(\(id\) =>/);
   assert.doesNotMatch(component, /fact-opinion-card-selected-label|<h1 id="fact-opinion-round-title"/);
   assert.doesNotMatch(component, /Can be checked against a record|A judgment or a prediction/);
-  assert.match(component, /expanded=\{unplacedIds\.length === 0\}/);
   assert.match(styles, /\.fact-opinion-play-layout\s*\{[\s\S]*height:\s*100%[\s\S]*flex-direction:\s*column[\s\S]*gap:\s*8px/);
   assert.match(styles, /\.fact-opinion-card-list\s*\{[\s\S]*grid-auto-rows:\s*max-content[\s\S]*gap:\s*8px[\s\S]*overflow-y:\s*auto/);
   assert.doesNotMatch(styles, /\.fact-opinion-card-list:has\([\s\S]*overflow:\s*visible/);
@@ -152,12 +150,11 @@ test("compact list shrinks in original order and the complete state grows the bo
   assert.match(styles, /\.fact-opinion-list-card\s*\{[\s\S]*height:\s*auto[\s\S]*padding:\s*12px[\s\S]*font-size:\s*max\(1rem, 16px\)[\s\S]*overflow-wrap:\s*anywhere/);
   assert.match(styles, /\.fact-opinion-bins\s*\{[\s\S]*height:\s*clamp\(140px, 30dvh, 260px\)[\s\S]*min-height:\s*140px[\s\S]*max-height:\s*260px/);
   assert.match(styles, /\.fact-opinion-bin\s*\{[\s\S]*border:\s*1px solid var\(--ink\)/);
-  assert.match(styles, /\.fact-opinion-play-layout\[data-complete="true"\] \.fact-opinion-active-area\s*\{[\s\S]*flex:\s*0 0 auto/);
-  assert.match(styles, /\.fact-opinion-play-layout\[data-complete="true"\] \.fact-opinion-bins\s*\{[\s\S]*flex:\s*1 1 auto/);
-  assert.match(styles, /\.fact-opinion-chip-list\s*\{[\s\S]*gap:\s*8px[\s\S]*overflow-y:\s*auto/);
-  assert.match(styles, /\.fact-opinion-chip-body span\s*\{[\s\S]*-webkit-line-clamp:\s*3/);
-  assert.match(styles, /\.fact-opinion-placed-chip\[data-full="true"\] \.fact-opinion-chip-body span\s*\{[\s\S]*-webkit-line-clamp:\s*unset/);
-  assert.match(styles, /\.fact-opinion-chip-view\s*\{[\s\S]*width:\s*44px/);
-  assert.match(styles, /\.fact-opinion-result-chevron\s*\{[\s\S]*place-items:\s*center[\s\S]*align-self:\s*center/);
+  assert.match(polishedStyles, /data-complete="true"\] \.fact-opinion-active-area\)[^{]*\{[^}]*flex:\s*1 1 auto/);
+  assert.match(polishedStyles, /data-complete="true"\] \.fact-opinion-bins\)[^{]*\{[^}]*height:\s*110px[^}]*flex:\s*0 0 110px/);
+  assert.match(component, /className="fact-opinion-check-slot"/);
+  assert.match(component, /className="fact-opinion-bin-count"/);
+  assert.match(component, /className="fact-opinion-drop-hint">Drop here/);
+  assert.doesNotMatch(component.slice(component.indexOf('className="fact-opinion-result-toggle"')), /className="fact-opinion-result-chevron"/);
   assert.match(styles, /\.fact-opinion-result-actions\s*\{[\s\S]*grid-template-columns:/);
 });

@@ -7,6 +7,7 @@ import { resolveContentDay } from "../../../lib/content-day";
 import { loadFactOpinionContent } from "../../../lib/fact-opinion-content-server";
 import { filterStoriesForTopics } from "../../../lib/game-topic-scope";
 import { parseSelectedTopics } from "../../../lib/topics";
+import styles from "./fact-opinion.module.css";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -29,7 +30,7 @@ export default async function FactOpinionPage({ searchParams }: { searchParams: 
   const selectedRounds = selectedStory ? rounds.filter((round) => round.story_id === selectedStory.id) : [];
 
   const isPlaying = Boolean(mode && selectedStory);
-  return <main id="main-content" className={`screen game-screen fact-opinion-screen${isPlaying ? " fact-opinion-round-screen" : ""}`}>
+  return <main id="main-content" className={`screen game-screen fact-opinion-screen ${styles.root}${isPlaying ? " fact-opinion-round-screen" : ""}`}>
     {!isPlaying ? <header className="brand-header">
       <div className="brand-cluster"><Link className="wordmark" href="/">Candor</Link><StreakBadge /></div>
       <nav className="header-actions desktop-header-actions" aria-label="Game navigation">

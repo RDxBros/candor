@@ -1,0 +1,225 @@
+.root {
+  --font-body: var(--candor-font);
+  --font-headline: var(--candor-font);
+  color: var(--candor-ink);
+  background: var(--candor-ground);
+  font-family: var(--candor-font);
+}
+
+.root :global(.brand-header) {
+  background: var(--candor-ground);
+  border-bottom: 0;
+  backdrop-filter: none;
+}
+
+.root :global(.wordmark),
+.root :global(h1),
+.root :global(h2),
+.root :global(h3) {
+  font-family: var(--candor-font);
+  font-weight: 800;
+}
+
+.root :global(.wordmark) { min-height: 44px; display: inline-flex; align-items: center; }
+.root :global(.streak-badge) { color: var(--candor-reward); background: var(--candor-ink); border: 2px solid var(--candor-ink); }
+
+.root:not(:global(.fact-opinion-round-screen)) {
+  width: min(100%, 760px);
+  height: auto;
+  min-height: 100vh;
+  min-height: 100dvh;
+  overflow: visible;
+}
+
+.root :global(.lean-entry-intro h1) {
+  font-size: clamp(2.6rem, 10vw, 4.25rem);
+  line-height: .96;
+  letter-spacing: -.045em;
+}
+
+.root :global(.lean-entry-intro p),
+.root :global(.lean-entry-stats),
+.root :global(.lean-stories-remaining),
+.root :global(.fact-opinion-picker-note) { color: var(--candor-secondary); font-weight: 500; }
+
+.root :global(.game-entry-preview) {
+  overflow: hidden;
+  background: var(--candor-card);
+  border: 2px solid var(--candor-ink);
+  border-radius: 14px;
+}
+.root :global(.game-entry-preview .game-preview) { --game-preview-accent: var(--candor-ink); }
+.root :global(.game-entry-preview .game-preview-stage) { fill: var(--candor-ground); stroke: var(--candor-ink); }
+.root :global(.game-entry-preview .fact-preview-card rect),
+.root :global(.game-entry-preview .fact-preview-box rect) { fill: var(--candor-card); stroke: var(--candor-ink); }
+.root :global(.game-entry-preview .fact-preview-card text),
+.root :global(.game-entry-preview .fact-preview-box text) { font-family: var(--candor-font); }
+
+.root :global(.primary-button) {
+  min-height: 56px;
+  color: var(--candor-card);
+  background: var(--candor-ink);
+  border: 3px solid var(--candor-ink);
+  border-radius: 14px;
+  box-shadow: 5px 5px 0 var(--candor-ink);
+  font-family: var(--candor-font);
+  font-size: 17px;
+  font-weight: 800;
+}
+.root :global(.primary-button:disabled) { color: var(--candor-secondary); background: var(--candor-muted-on-dark); border-color: var(--candor-secondary); box-shadow: none; }
+.root :global(.lean-practice-link) { color: var(--candor-ink); font-weight: 700; }
+.root :global(.lean-how-it-works) { color: var(--candor-ink); background: var(--candor-card); border: 2px solid var(--candor-ink); border-radius: 18px; }
+.root :global(.lean-how-it-works h2) { font-size: 16px; text-transform: none; }
+.root :global(.lean-how-it-works li) { font-size: 15px; font-weight: 500; }
+.root :global(.lean-step-number) { color: var(--candor-card); background: var(--candor-ink); border: 2px solid var(--candor-ink); font-family: var(--candor-font); font-size: 14px; }
+
+.root :global(.fact-opinion-picker) { padding-top: 20px; }
+.root :global(.fact-opinion-picker-back) { color: var(--candor-ink); font-family: var(--candor-font); font-size: 14px; font-weight: 800; }
+.root :global(.fact-opinion-picker h1) { font-size: clamp(2.6rem, 10vw, 3.5rem); letter-spacing: -.045em; }
+.root :global(.fact-opinion-story-row) {
+  color: var(--candor-ink);
+  background: var(--candor-card);
+  border: 3px solid var(--candor-ink);
+  border-radius: 17px;
+  box-shadow: 5px 5px 0 var(--candor-ink);
+  transition: transform 150ms ease-out, box-shadow 150ms ease-out;
+}
+.root :global(.fact-opinion-story-row:hover) { transform: translate(-2px, -2px); box-shadow: 7px 7px 0 var(--candor-ink); }
+.root :global(.fact-opinion-story-row:active) { transform: translate(2px, 2px); box-shadow: 3px 3px 0 var(--candor-ink); }
+.root :global(.fact-opinion-story-accent) { background: var(--candor-ink); }
+.root :global(.fact-opinion-story-copy strong) { font-family: var(--candor-font); font-weight: 800; line-height: 1.1; }
+.root :global(.fact-opinion-category) { color: var(--candor-secondary); font-weight: 800; }
+.root :global(.fact-opinion-status-chip) { color: var(--candor-ink); background: var(--candor-card); border: 2px solid var(--candor-ink); font-weight: 800; }
+.root :global(.fact-opinion-status-chip.is-played) { color: var(--candor-secondary); background: var(--candor-ground); border-color: var(--candor-secondary); }
+.root :global(.fact-opinion-show-more) { box-shadow: none; }
+
+.root :global(.fact-opinion-round-back) { color: var(--candor-ink); font-family: var(--candor-font); font-size: 14px; font-weight: 800; }
+.root :global(.fact-opinion-round-back svg) { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.root :global(.fact-opinion-game.is-playing) { grid-template-rows: auto auto minmax(0, 1fr); gap: 4px; }
+.root :global(.fact-opinion-round-head) { min-height: 44px; }
+.root :global(.fact-opinion-round-back) { min-height: 44px; }
+.root :global(.fact-opinion-play-layout) { gap: 5px; }
+.root :global(.fact-opinion-round-title) { margin: 0; font-size: clamp(27px, 8vw, 32px); line-height: 1; letter-spacing: -.04em; }
+.root :global(.fact-opinion-cards-left) { color: var(--candor-secondary); font-family: var(--candor-font); font-size: 13px; font-weight: 800; }
+.root :global(.fact-opinion-card) {
+  color: var(--candor-ink);
+  background: var(--candor-card);
+  border-color: var(--candor-ink);
+  border-radius: 12px;
+  box-shadow: 3px 3px 0 var(--candor-ink);
+  font-family: var(--font-body);
+}
+.root :global(.fact-opinion-card[data-selected="true"]) { background: var(--candor-card); outline: 3px solid var(--candor-ink); outline-offset: -3px; box-shadow: 4px 4px 0 var(--candor-ink); }
+.root :global(.fact-opinion-card[data-dragging="true"]) { opacity: .22; box-shadow: none; }
+.root :global(.fact-opinion-drag-overlay) { color: var(--candor-ink); background: var(--candor-card); border-color: var(--candor-ink); border-radius: 12px; box-shadow: 5px 5px 0 var(--candor-ink); font-family: var(--font-body); }
+.root :global(.fact-opinion-list-card) { font-family: var(--font-body); font-size: 17px; }
+.root :global(.fact-opinion-active-area) { container-type: size; }
+.root :global(.fact-opinion-card-list) { padding-bottom: min(176px, max(0px, calc(100cqh - 108px))); }
+.root :global(.fact-opinion-bins) { height: 110px; min-height: 110px; max-height: 110px; }
+.root :global(.fact-opinion-play-layout[data-complete="true"] .fact-opinion-active-area) { min-height: 0; flex: 1 1 auto; }
+.root :global(.fact-opinion-play-layout[data-complete="true"] .fact-opinion-bins) { height: 110px; min-height: 110px; max-height: 110px; flex: 0 0 110px; }
+.root :global(.fact-opinion-bin) { justify-content: center; padding: 6px; background: var(--candor-card); border: 3px solid var(--candor-ink); }
+.root :global(.fact-opinion-bin[data-empty="true"]) { border: 3px dashed var(--candor-ink); }
+.root :global(.fact-opinion-zone-action) { min-height: 44px; }
+.root :global(.fact-opinion-zone-action strong) { width: fit-content; min-height: 30px; padding: 4px 8px; display: inline-flex; align-items: center; gap: 6px; color: var(--candor-ink); background: var(--candor-card); border: 2px solid var(--candor-ink); border-radius: 9px; font-family: var(--candor-font); font-size: 14px; font-weight: 800; }
+.root :global(.fact-opinion-zone-action strong::before) { width: 17px; height: 17px; display: grid; place-items: center; font-size: 15px; line-height: 1; }
+.root :global(.fact-opinion-bin[data-answer="fact"] .fact-opinion-zone-action strong) { color: var(--candor-card); background: var(--candor-ink); }
+.root :global(.fact-opinion-bin[data-answer="fact"] .fact-opinion-zone-action strong::before) { content: "F"; }
+.root :global(.fact-opinion-bin[data-answer="opinion"] .fact-opinion-zone-action strong::before) { content: "“"; font-family: Georgia, serif; font-size: 24px; }
+.root :global(.fact-opinion-drop-hint) { padding: 0 4px; color: var(--candor-secondary); font: 500 15px/1.2 var(--candor-font); }
+.root :global(.fact-opinion-bin-count) { width: 100%; min-height: 44px; flex: 0 0 44px; display: flex; align-items: center; justify-content: space-between; gap: 4px; padding: 0 4px; color: var(--candor-ink); background: transparent; border: 0; font: 800 13px/1 var(--candor-font); text-align: left; cursor: pointer; }
+.root :global(.fact-opinion-bin-count svg) { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; }
+.root :global(.fact-opinion-check-slot) { width: 100%; min-width: 0; height: 56px; flex: 0 0 56px; }
+.root :global(.fact-opinion-check) { width: 100%; min-height: 56px; height: 56px; color: var(--candor-reward); box-shadow: none; animation: fact-check-enter 150ms ease-out both; }
+
+.root :global(.fact-opinion-sheet-backdrop) { background: color-mix(in srgb, var(--candor-ink) 58%, transparent); }
+.root :global(.fact-opinion-sentence-sheet) { color: var(--candor-ink); background: var(--candor-card); border: 3px solid var(--candor-ink); border-radius: 22px 22px 0 0; box-shadow: 0 -5px 0 var(--candor-ink); }
+.root :global(.fact-opinion-sentence-sheet .eyebrow) { color: var(--candor-ink); font-family: var(--candor-font); font-weight: 800; }
+.root :global(.fact-opinion-sentence-sheet > p:nth-child(2)) { font-family: var(--candor-font); font-weight: 500; }
+.root :global(.fact-opinion-sentence-sheet .secondary-button) { min-height: 52px; color: var(--candor-ink); background: var(--candor-card); border: 3px solid var(--candor-ink); box-shadow: 4px 4px 0 var(--candor-ink); font-family: var(--candor-font); font-weight: 800; }
+.root :global(.fact-opinion-bucket-sheet) { max-height: min(78dvh, 650px); display: flex; flex-direction: column; padding: 16px; animation: fact-bucket-enter 150ms ease-out both; }
+.root :global(.fact-opinion-bucket-sheet-head) { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.root :global(.fact-opinion-bucket-sheet-head h2) { margin: 0; font-size: 24px; }
+.root :global(.fact-opinion-bucket-sheet-head button),
+.root :global(.fact-opinion-bucket-sheet-row button) { min-height: 44px; padding: 4px 8px; color: var(--candor-ink); background: transparent; border: 0; font: 700 14px var(--candor-font); cursor: pointer; }
+.root :global(.fact-opinion-bucket-sheet-list) { min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+.root :global(.fact-opinion-bucket-sheet-row) { padding: 10px 0; border-bottom: 1px solid var(--candor-secondary); }
+.root :global(.fact-opinion-bucket-sheet-row p) { margin: 0; font: 500 15px/1.4 var(--candor-font); }
+.root :global(.fact-opinion-bucket-sheet-row button) { padding-left: 0; text-decoration: underline; }
+
+.root:has(:global(.fact-opinion-results)) {
+  width: min(100%, 760px);
+  height: auto;
+  min-height: 100vh;
+  min-height: 100dvh;
+  padding-bottom: max(24px, env(safe-area-inset-bottom));
+  overflow: visible;
+  color: var(--candor-card);
+  background: var(--candor-dark-ground);
+}
+.root:has(:global(.fact-opinion-results)) :global(.fact-opinion-game) { height: auto; display: block; }
+.root:has(:global(.fact-opinion-results)) :global(.fact-opinion-round-back) { color: var(--candor-card); }
+.root :global(.fact-opinion-results) { display: block; padding: 0; }
+.root :global(.fact-opinion-result-summary) { display: block; margin: 16px 0 20px; }
+.root :global(.fact-opinion-result-summary h2) { margin: 0; color: var(--candor-card); font-family: var(--candor-font); font-size: clamp(2.4rem, 10vw, 44px); font-weight: 800; line-height: .98; letter-spacing: -.045em; }
+.root :global(.fact-opinion-result-summary p) { margin-top: 10px; color: var(--candor-muted-on-dark); font-size: 14px; }
+.root :global(.fact-opinion-practice-tag) { color: var(--candor-card); background: transparent; border: 2px solid var(--candor-card); font-family: var(--candor-font); font-size: 13px; font-weight: 800; }
+.root :global(.fact-opinion-result-list) { width: calc(100% - 10px); margin: 0 0 32px 2px; padding: 22px; display: grid; gap: 0; overflow: visible; color: var(--candor-ink); background: var(--candor-card); border: 3px solid var(--candor-ink); border-radius: 22px; box-shadow: 7px 7px 0 var(--candor-reward); transform: rotate(-1.5deg); animation: fact-result-drop 260ms cubic-bezier(.2, 1.25, .45, 1) both; }
+.root :global(.fact-opinion-result-card-top) { min-width: 0; display: flex; align-items: center; justify-content: space-between; gap: 8px; font-family: var(--candor-font); font-size: 13px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
+.root :global(.fact-opinion-result-topic) { max-width: 55%; padding: 5px 8px; border: 2px solid var(--candor-ink); border-radius: 999px; font-size: 10px; line-height: 1.2; letter-spacing: 0; text-align: center; }
+.root :global(.fact-opinion-result-score-row) { min-width: 0; min-height: 96px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.root :global(.fact-opinion-result-score-row > strong) { flex: none; font-family: var(--candor-font); font-size: 48px; font-weight: 800; line-height: 1; letter-spacing: -.045em; animation: fact-result-pop 220ms 180ms cubic-bezier(.2, 1.25, .45, 1) both; }
+.root :global(.fact-opinion-result-meter) { min-width: 0; display: flex; flex-wrap: wrap; gap: 4px; }
+.root :global(.fact-opinion-result-meter span) { width: 22px; height: 22px; background: var(--candor-card); border: 3px solid var(--candor-ink); border-radius: 7px; animation: fact-result-tile 180ms calc(280ms + var(--tile-index) * 50ms) both; }
+.root :global(.fact-opinion-result-meter span[data-correct="true"]) { background: var(--candor-ink); }
+.root :global(.fact-opinion-result-row),
+.root :global(.fact-opinion-result-row[data-correct="true"]) { background: var(--candor-card); border: 0; border-top: 1px solid var(--candor-secondary); border-radius: 0; animation: none; }
+.root :global(.fact-opinion-result-row:first-of-type) { border-top: 2px solid var(--candor-ink); }
+.root :global(.fact-opinion-result-toggle) { grid-template-columns: 20px minmax(0, 1fr) auto; min-height: 58px; padding: 8px 0; color: var(--candor-ink); font-family: var(--candor-font); font-size: 15px; font-weight: 500; }
+.root :global(.fact-opinion-result-statement) { min-width: 0; display: -webkit-box; overflow: hidden; line-height: 1.25; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+.root :global(.fact-opinion-result-row[data-expanded="true"] .fact-opinion-result-statement) { display: block; overflow: visible; -webkit-line-clamp: unset; overflow-wrap: anywhere; }
+.root :global(.fact-opinion-result-icon) { color: var(--candor-ink); }
+.root :global(.fact-opinion-result-icon svg),
+.root :global(.fact-opinion-result-chevron svg) { fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.root :global(.fact-opinion-result-detail) { padding: 0 0 12px; }
+.root :global(.fact-opinion-result-detail p) { color: var(--candor-secondary); font-family: var(--candor-font); font-size: 13px; line-height: 1.4; }
+.root :global(.answer-chip) { gap: 5px; color: var(--candor-ink); background: var(--candor-card); border: 2px solid var(--candor-ink); font-family: var(--candor-font); font-size: 12px; font-weight: 800; }
+.root :global(.answer-chip::before) { width: 15px; height: 15px; display: grid; place-items: center; font-size: 13px; line-height: 1; }
+.root :global(.answer-chip[data-answer="fact"]) { color: var(--candor-card); background: var(--candor-ink); }
+.root :global(.answer-chip[data-answer="fact"]::before) { content: "F"; }
+.root :global(.answer-chip[data-answer="opinion"]::before) { content: "“"; font-family: Georgia, serif; font-size: 22px; }
+.root :global(.fact-opinion-save-status) { margin: 0 0 14px; color: var(--candor-muted-on-dark); font-size: 13px; }
+.root :global(.fact-opinion-result-actions) { gap: 12px; grid-template-columns: 1fr; }
+.root :global(.fact-opinion-result-actions .primary-button) { min-height: 60px; color: var(--candor-ink); background: var(--candor-reward); border-color: var(--candor-reward); box-shadow: none; }
+.root :global(.fact-opinion-result-actions .primary-button:disabled) { color: var(--candor-secondary); background: var(--candor-muted-on-dark); border-color: var(--candor-muted-on-dark); }
+.root :global(.fact-opinion-result-actions .secondary-button) { min-height: 60px; color: var(--candor-card); background: transparent; border: 2px solid var(--candor-card); border-radius: 14px; font-family: var(--candor-font); font-weight: 800; }
+
+.root :global(a:focus-visible),
+.root :global(button:focus-visible) { outline: 4px solid var(--candor-ink); outline-offset: 3px; }
+.root:has(:global(.fact-opinion-results)) :global(a:focus-visible),
+.root:has(:global(.fact-opinion-results)) :global(button:focus-visible) { outline-color: var(--candor-reward); }
+
+@media (max-width: 360px) {
+  .root :global(.fact-opinion-result-list) { padding: 12px; }
+  .root :global(.fact-opinion-result-actions) { gap: 8px; }
+  .root :global(.fact-opinion-result-toggle) { gap: 5px; }
+  .root :global(.fact-opinion-result-score-row > strong) { font-size: 42px; }
+}
+
+@keyframes fact-result-drop { from { opacity: 0; transform: translateY(-22px) rotate(-3deg); } to { opacity: 1; transform: translateY(0) rotate(-1.5deg); } }
+@keyframes fact-result-tile { from { opacity: 0; transform: scale(.75); } to { opacity: 1; transform: scale(1); } }
+@keyframes fact-result-pop { from { opacity: 0; transform: scale(.7); } to { opacity: 1; transform: scale(1); } }
+@keyframes fact-result-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes fact-check-enter { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes fact-bucket-enter { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: translateY(0); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .root :global(.fact-opinion-story-row:hover),
+  .root :global(.fact-opinion-story-row:active) { transform: none; box-shadow: 5px 5px 0 var(--candor-ink); }
+  .root :global(.fact-opinion-result-list) { transform: none; }
+  .root :global(.fact-opinion-result-list),
+  .root :global(.fact-opinion-result-meter span),
+  .root :global(.fact-opinion-result-score-row > strong) { animation-name: fact-result-fade; }
+  .root :global(.fact-opinion-check),
+  .root :global(.fact-opinion-bucket-sheet) { animation: none; }
+}

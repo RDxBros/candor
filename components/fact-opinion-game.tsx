@@ -5,7 +5,6 @@ import {
   type CSSProperties,
   type PointerEvent as ReactPointerEvent,
   useEffect,
-  useLayoutEffect,
   useMemo,
   useRef,
   useState
@@ -26,6 +25,9 @@ import {
 } from "../lib/fact-opinion-game";
 import { BackIcon, CheckIcon, ChevronDownIcon, XIcon } from "./app-icons";
 import { analyticsContext, track, VisibleTimer } from "../lib/analytics";
+import { AppHeader } from "./app-header";
+import { factOpinionScoreLine } from "../lib/play-copy";
+import { topicLabel } from "../lib/topics";
 
 type StoredState = {
   contentRoundId: string;
@@ -64,64 +66,57 @@ function contains(rect: DOMRect | undefined, x: number, y: number) {
   return Boolean(rect && x >= rect.left && x <= rect.right && y >= rect.top && y <= rect.bottom);
 }
 
-function PlacedCardChip({ item, expanded, onReturn, onView }: {
-  item: FactOpinionItem;
-  expanded: boolean;
-  onReturn: () => void;
-  onView: (returnFocus: HTMLButtonElement) => void;
-}) {
-  const bodyRef = useRef<HTMLButtonElement>(null);
-  const textRef = useRef<HTMLSpanElement>(null);
-  const [truncated, setTruncated] = useState(false);
-
-  useLayoutEffect(() => {
-    const text = textRef.current;
-    if (!text) return;
-    if (expanded) { setTruncated(false); return; }
-    const measure = () => setTruncated(text.scrollHeight > text.clientHeight + 1 || text.scrollWidth > text.clientWidth + 1);
-    measure();
-    const observer = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(measure);
-    observer?.observe(text);
-    return () => observer?.disconnect();
-  }, [expanded, item.text]);
-
-  return <div className="fact-opinion-placed-chip" data-full={expanded}>
-    <button
-      ref={bodyRef}
-      className="fact-opinion-chip-body"
-      type="button"
-      aria-label={`Move back to tray: ${item.text}`}
-      onClick={onReturn}
-    ><span ref={textRef}>{item.text}</span></button>
-    {!expanded && truncated ? <button
-      className="fact-opinion-chip-view"
-      type="button"
-      aria-label="View full sentence"
-      onClick={() => bodyRef.current && onView(bodyRef.current)}
-    >View</button> : null}
-  </div>;
-}
-
-function SentenceSheet({ item, onClose }: {
-  item: FactOpinionItem;
+function BucketSheet({ answer, items, onClose, onReturn }: {
+  answer: FactOpinionAnswer;
+  items: FactOpinionItem[];
   onClose: () => void;
+  onReturn: (id: string) => void;
 }) {
+  const dialogRef = useRef<HTMLElement>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
+  const listRef = useRef<HTMLDivElement>(null);
+  const touchStart = useRef<{ x: number; y: number } | null>(null);
+
   useEffect(() => {
     closeRef.current?.focus();
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") { event.preventDefault(); onClose(); }
-      if (event.key === "Tab") { event.preventDefault(); closeRef.current?.focus(); }
+      if (event.key === "Escape") { event.preventDefault(); onClose(); return; }
+      if (event.key !== "Tab") return;
+      const buttons = Array.from(dialogRef.current?.querySelectorAll<HTMLButtonElement>("button:not([disabled])") ?? []);
+      if (!buttons.length) return;
+      const first = buttons[0];
+      const last = buttons.at(-1)!;
+      if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
+      else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
     };
     document.addEventListener("keydown", onKeyDown);
     return () => document.removeEventListener("keydown", onKeyDown);
   }, [onClose]);
 
   return <div className="fact-opinion-sheet-backdrop" role="presentation" onMouseDown={(event) => event.target === event.currentTarget && onClose()}>
-    <section className="fact-opinion-sentence-sheet" role="dialog" aria-modal="true" aria-labelledby="full-sentence-title">
-      <p className="eyebrow" id="full-sentence-title">Full sentence</p>
-      <p>{item.text}</p>
-      <button ref={closeRef} className="secondary-button" type="button" onClick={onClose}>Close</button>
+    <section
+      ref={dialogRef}
+      className="fact-opinion-sentence-sheet fact-opinion-bucket-sheet"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="bucket-sheet-title"
+      onTouchStart={(event) => { touchStart.current = { x: event.touches[0].clientX, y: event.touches[0].clientY }; }}
+      onTouchEnd={(event) => {
+        const start = touchStart.current;
+        touchStart.current = null;
+        if (!start || listRef.current?.scrollTop) return;
+        const deltaY = event.changedTouches[0].clientY - start.y;
+        const deltaX = event.changedTouches[0].clientX - start.x;
+        if (deltaY > 80 && Math.abs(deltaX) < deltaY * 0.6) onClose();
+      }}
+    >
+      <div className="fact-opinion-bucket-sheet-head"><h2 id="bucket-sheet-title">{answer === "fact" ? "Fact" : "Opinion"} ({items.length})</h2><button ref={closeRef} type="button" onClick={onClose} aria-label="Close bucket">Close</button></div>
+      <div ref={listRef} className="fact-opinion-bucket-sheet-list">
+        {items.map((item) => <div className="fact-opinion-bucket-sheet-row" key={item.id}>
+          <p>{item.text}</p>
+          <button type="button" onClick={() => onReturn(item.id)} aria-label={`Move back to list: ${item.text}`}>Move back to list</button>
+        </div>)}
+      </div>
     </section>
   </div>;
 }
@@ -148,7 +143,7 @@ export function FactOpinionGame({ rounds, story, currentDay, mode, selectedTopic
   const [practiceRoundId, setPracticeRoundId] = useState<string | null>(null);
   const [drag, setDrag] = useState<DragState>(null);
   const [announcement, setAnnouncement] = useState("");
-  const [viewingItem, setViewingItem] = useState<FactOpinionItem | null>(null);
+  const [viewingBucket, setViewingBucket] = useState<FactOpinionAnswer | null>(null);
   const [expandedResults, setExpandedResults] = useState<Set<string>>(new Set());
   const [attemptMeta, setAttemptMeta] = useState<Record<string, { input_method: "tap" | "drag" | "keyboard"; response_ms: number }>>({});
   const [moves, setMoves] = useState(0);
@@ -156,7 +151,7 @@ export function FactOpinionGame({ rounds, story, currentDay, mode, selectedTopic
   const trayRef = useRef<HTMLElement>(null);
   const factRef = useRef<HTMLElement>(null);
   const opinionRef = useRef<HTMLElement>(null);
-  const sheetReturnFocus = useRef<HTMLButtonElement | null>(null);
+  const bucketCountRefs = useRef<{ fact: HTMLButtonElement | null; opinion: HTMLButtonElement | null }>({ fact: null, opinion: null });
   const saveStarted = useRef(false);
   const justDragged = useRef(false);
   const itemTimers = useRef<Record<string, VisibleTimer>>({});
@@ -289,7 +284,13 @@ export function FactOpinionGame({ rounds, story, currentDay, mode, selectedTopic
 
   function onPointerDown(event: ReactPointerEvent<HTMLButtonElement>, id: string) {
     if (locked || event.button !== 0) return;
-    event.currentTarget.setPointerCapture(event.pointerId);
+    try {
+      event.currentTarget.setPointerCapture(event.pointerId);
+    } catch (error) {
+      // A stale or synthetic pointer can no longer be captured; leave tap selection available.
+      if (error instanceof DOMException && error.name === "NotFoundError") return;
+      throw error;
+    }
     const rect = event.currentTarget.getBoundingClientRect();
     dragOrigin.current = { x: event.clientX, y: event.clientY };
     setDrag({
@@ -391,10 +392,12 @@ export function FactOpinionGame({ rounds, story, currentDay, mode, selectedTopic
     router.push(`/game/fact-or-opinion?${params}`);
   }
 
-  function closeSentenceSheet() {
-    setViewingItem(null);
-    setAnnouncement("Closed full sentence.");
-    window.setTimeout(() => sheetReturnFocus.current?.focus(), 0);
+  function closeBucketSheet() {
+    const answer = viewingBucket;
+    setViewingBucket(null);
+    window.setTimeout(() => {
+      if (answer) (bucketCountRefs.current[answer] ?? (answer === "fact" ? factRef.current : opinionRef.current)?.querySelector<HTMLButtonElement>(".fact-opinion-zone-action"))?.focus();
+    }, 0);
   }
 
   if (initializing) return <section className="empty-state fact-opinion-empty" role="status"><p>Opening the round…</p></section>;
@@ -410,12 +413,14 @@ export function FactOpinionGame({ rounds, story, currentDay, mode, selectedTopic
   const resultOrder = orderedFactOpinionResults(round, placements, order);
 
   return <section className={`fact-opinion-game${locked ? " is-results" : " is-playing"}`} aria-label="Fact or Opinion round">
+    <AppHeader dark={locked} interestsHref={dayOverride ? `/?day=${encodeURIComponent(dayOverride)}&edit=1` : "/?edit=1"} />
     <header className="fact-opinion-round-head">
       <button className="fact-opinion-round-back" type="button" onClick={() => router.back()}><BackIcon />Back</button>
     </header>
     <p className="sr-only" aria-live="polite" aria-atomic="true">{announcement}</p>
 
     {!locked ? <div className="fact-opinion-play-layout" data-complete={unplacedIds.length === 0}>
+      <h1 className="fact-opinion-round-title">Fact or Opinion</h1>
       <p className="fact-opinion-cards-left">{unplacedIds.length} left</p>
       <section className="fact-opinion-active-area" ref={trayRef} aria-label="Sentence to sort">
         {unplacedIds.length ? <div className="fact-opinion-card-list">
@@ -445,13 +450,14 @@ export function FactOpinionGame({ rounds, story, currentDay, mode, selectedTopic
               <span>{item.text}</span>
             </button>;
           })}
-        </div> : <button className="primary-button fact-opinion-check" type="button" disabled={!canCheck || (mode === "scored" ? !roundId : !practiceRoundId)} onClick={checkAnswers}>Check answers</button>}
+        </div> : null}
       </section>
 
       <div className="fact-opinion-bins" aria-label="Answer boxes">
         {(["fact", "opinion"] as const).map((answer) => <section
           key={answer}
           className="fact-opinion-bin"
+          data-answer={answer}
           data-empty={!order.some((id) => placements[id] === answer)}
           ref={answer === "fact" ? factRef : opinionRef}
           aria-labelledby={`${answer}-bin-title`}
@@ -459,23 +465,17 @@ export function FactOpinionGame({ rounds, story, currentDay, mode, selectedTopic
           <button className="fact-opinion-zone-action" type="button" disabled={!selectedId} onClick={(event) => placeSelected(answer, event.detail === 0 ? "keyboard" : "tap")}>
             <strong id={`${answer}-bin-title`}>{answer === "fact" ? "Fact" : "Opinion"}</strong>
           </button>
-          <div className="fact-opinion-chip-list">
-            {order.filter((id) => placements[id] === answer).map((id) => {
-              const item = itemMap.get(id)!;
-              return <PlacedCardChip
-                key={id}
-                item={item}
-                expanded={unplacedIds.length === 0}
-                onReturn={() => place(id, null)}
-                onView={(returnFocus) => {
-                  sheetReturnFocus.current = returnFocus;
-                  setViewingItem(item);
-                  setAnnouncement(`Showing full sentence: ${item.text}`);
-                }}
-              />;
-            })}
-          </div>
+          {order.some((id) => placements[id] === answer) ? <button
+            ref={(node) => { bucketCountRefs.current[answer] = node; }}
+            className="fact-opinion-bin-count"
+            type="button"
+            onClick={() => setViewingBucket(answer)}
+            aria-label={`View ${order.filter((id) => placements[id] === answer).length} sorted ${answer} statements`}
+          ><span>{order.filter((id) => placements[id] === answer).length} sorted</span><ChevronDownIcon /></button> : <span className="fact-opinion-drop-hint">Drop here</span>}
         </section>)}
+      </div>
+      <div className="fact-opinion-check-slot">
+        {unplacedIds.length === 0 ? <button className="primary-button fact-opinion-check" type="button" disabled={!canCheck || (mode === "scored" ? !roundId : !practiceRoundId)} onClick={checkAnswers}>Check answers</button> : null}
       </div>
       {drag && itemMap.get(drag.id) ? <div
         className="fact-opinion-drag-overlay"
@@ -491,15 +491,17 @@ export function FactOpinionGame({ rounds, story, currentDay, mode, selectedTopic
     </div> : <section className="fact-opinion-results" aria-labelledby="fact-opinion-result-title">
       <div className="fact-opinion-result-summary">
         {mode === "practice" ? <span className="fact-opinion-practice-tag">Practice</span> : null}
-        <h2 id="fact-opinion-result-title">{score} of 6 correct</h2>
+        <h2 id="fact-opinion-result-title">{factOpinionScoreLine(score, round.items.length)}</h2>
         {mode === "practice" ? <p>Practice rounds don&apos;t count toward your stats.</p> : null}
       </div>
       <div className="fact-opinion-result-list">
+        <div className="fact-opinion-result-card-top"><span>Fact or Opinion</span>{story.category ? <span className="fact-opinion-result-topic">{topicLabel(story.category)}</span> : null}</div>
+        <div className="fact-opinion-result-score-row"><div className="fact-opinion-result-meter" aria-hidden="true">{resultOrder.map((id, index) => <span key={id} data-correct={itemMap.get(id)?.answer === placements[id]} style={{ "--tile-index": index } as CSSProperties} />)}</div><strong>{score}/{resultOrder.length}</strong></div>
         {resultOrder.map((id) => {
           const item = itemMap.get(id)!;
           const correct = item.answer === placements[id];
           const expanded = expandedResults.has(id);
-          return <article className="fact-opinion-result-row" data-correct={correct} key={id}>
+          return <article className="fact-opinion-result-row" data-correct={correct} data-expanded={expanded} key={id}>
             <button
               className="fact-opinion-result-toggle"
               type="button"
@@ -511,12 +513,11 @@ export function FactOpinionGame({ rounds, story, currentDay, mode, selectedTopic
                 return next;
               })}
             >
-              <span className="fact-opinion-result-icon" aria-hidden="true">{correct ? <CheckIcon /> : <XIcon />}</span>
-              <span>{item.text}</span>
-              <span className="fact-opinion-result-chevron" aria-hidden="true"><ChevronDownIcon /></span>
+              <span className="fact-opinion-result-icon" role="img" aria-label={correct ? "Correct" : "Incorrect"}>{correct ? <CheckIcon /> : <XIcon />}</span>
+              <span className="fact-opinion-result-statement">{item.text}</span>
+              <span className="answer-chip" data-answer={item.answer}>{item.answer === "fact" ? "Fact" : "Opinion"}</span>
             </button>
             {expanded ? <div className="fact-opinion-result-detail" id={`fact-opinion-result-${id}`}>
-              <span className="answer-chip">{item.answer === "fact" ? "Fact" : "Opinion"}</span>
               <p>{item.explanation}</p>
             </div> : null}
           </article>;
@@ -524,11 +525,16 @@ export function FactOpinionGame({ rounds, story, currentDay, mode, selectedTopic
       </div>
       {!saved ? <p className="muted-copy fact-opinion-save-status" role="status">{saveDelayed ? "Saved on this device. Syncing when the connection returns." : "Saving this round…"}</p> : null}
       <div className="fact-opinion-result-actions">
-        <button className="secondary-button" type="button" disabled={!saved && !saveDelayed} onClick={finish}>Done</button>
         <button className="primary-button" type="button" disabled={!saved} onClick={playAgain}>Play again</button>
+        <button className="secondary-button" type="button" disabled={!saved && !saveDelayed} onClick={finish}>Done</button>
       </div>
     </section>}
 
-    {viewingItem ? <SentenceSheet item={viewingItem} onClose={closeSentenceSheet} /> : null}
+    {viewingBucket ? <BucketSheet
+      answer={viewingBucket}
+      items={order.filter((id) => placements[id] === viewingBucket).map((id) => itemMap.get(id)!)}
+      onClose={closeBucketSheet}
+      onReturn={(id) => { closeBucketSheet(); place(id, null); }}
+    /> : null}
   </section>;
 }
