@@ -1,0 +1,9 @@
+.menu :global(.header-menu-panel) { width: min(250px, calc(100vw - 32px)); padding: 7px; color: var(--candor-ink); background: var(--candor-card); border: 3px solid var(--candor-ink); border-radius: 16px; box-shadow: 5px 5px 0 var(--candor-ink); font-family: var(--candor-font); }
+.menu :global(.header-menu-panel a) { min-height: 52px; padding: 10px 11px; display: flex; align-items: center; gap: 11px; color: var(--candor-ink); font-family: var(--candor-font); font-size: 15px; font-weight: 600; text-decoration: none; }
+.menu :global(.header-menu-panel a:not([aria-current])) { font-weight: 600; }
+.menu :global(.header-menu-panel a[aria-current="page"]) { font-weight: 800; background: var(--candor-ground); }
+.menu :global(.header-menu-panel a > svg) { width: 18px; height: 18px; margin-left: auto; fill: none; stroke: currentColor; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+.menu :global(.header-menu-panel a:focus-visible), .menu :global(.header-menu-trigger:focus-visible) { outline: 3px solid var(--candor-ink); outline-offset: 2px; }
+.rowIcon { width: 24px; height: 24px; flex: none; display: grid; place-items: center; }
+.rowIcon svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+@media (prefers-reduced-motion: reduce) { .menu :global(.header-menu-panel) { animation: none; } }
