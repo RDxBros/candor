@@ -1,0 +1,21 @@
+.invite, .freeze, .install { max-height: calc(100dvh - 40px); overflow-y: auto; color: var(--candor-ink); background: var(--candor-card); font-family: var(--candor-font); }
+.invite, .freeze { text-align: center; }
+.invite h2, .freeze h2, .install h2 { margin: 14px 0 10px; color: var(--candor-ink); font-family: var(--candor-font); font-size: clamp(25px, 7vw, 30px); font-weight: 800; line-height: 1.07; }
+.invite > p:not(.eyebrow), .freeze > p, .install > p { margin: 0 0 20px; color: var(--candor-secondary); font-family: var(--candor-font); font-size: 16px; font-weight: 500; line-height: 1.45; }
+.invite :global(.eyebrow) { margin: 13px 0 0; color: var(--candor-secondary); font-family: var(--candor-font); font-size: 13px; font-weight: 800; }
+.gameSticker { width: 70px; height: 70px; margin: 0 auto; display: grid; place-items: center; color: var(--candor-ink); background: var(--candor-card); border: 3px solid var(--candor-ink); border-radius: 16px; box-shadow: 4px 4px 0 var(--candor-ink); transform: rotate(-5deg); }
+.gameSticker :global(.game-logo) { width: 48px; height: 48px; }
+.gameSticker :global(.game-logo-accent) { stroke: currentColor; }
+.invite :global(.primary-button), .freeze :global(.primary-button), .install :global(.primary-button) { min-height: 56px; color: var(--candor-reward); background: var(--candor-ink); border: 3px solid var(--candor-ink); border-radius: 16px; box-shadow: var(--candor-primary-shadow); font-family: var(--candor-font); font-size: 16px; font-weight: 800; }
+.invite :global(.text-button), .freeze :global(.text-button), .install :global(.text-button) { min-height: 44px; width: 100%; color: var(--candor-ink); font-family: var(--candor-font); font-size: 15px; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+.invite button:focus-visible, .freeze button:focus-visible, .install button:focus-visible { outline: 3px solid var(--candor-ink); outline-offset: 3px; }
+.freeze :global(.freeze-symbol), .install :global(.install-mark) { width: 58px; height: 58px; margin: 0 auto; color: var(--candor-ink); background: var(--candor-reward); border: 3px solid var(--candor-ink); border-radius: 14px; font-family: var(--candor-font); font-size: 25px; font-weight: 800; transform: rotate(-5deg); }
+.freeze :global(.freeze-symbol svg) { width: 28px; height: 28px; fill: none; stroke: currentColor; stroke-width: 1.8; }
+.freeze :global(.freeze-error) { color: var(--candor-ink) !important; font-family: var(--candor-font); font-size: 15px !important; }
+.freeze :global(.freeze-actions) { gap: 8px; }
+.freeze :global(.primary-button:disabled) { color: var(--disabled-ink); background: var(--disabled-surface); border-color: var(--control-line); box-shadow: none; }
+.install { box-shadow: 0 -5px 0 var(--candor-ink); }
+.installBackdrop { z-index: 60; }
+.install :global(.install-mark) { margin: 0; color: var(--candor-card); background: var(--candor-ink); transform: none; }
+.install :global(.install-dismiss) { margin-top: 8px; }
+@media (prefers-reduced-motion: reduce) { .gameSticker, .freeze :global(.freeze-symbol) { transform: none; } }

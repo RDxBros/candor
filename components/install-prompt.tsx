@@ -2,7 +2,8 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { STORAGE_KEYS } from "../lib/client-storage";
-import { Modal } from "./modal";
+import { DesignDialogShell } from "./design-primitives";
+import dialogStyles from "./phase5-dialogs.module.css";
 import { track } from "../lib/analytics";
 
 type BeforeInstallPromptEvent = Event & { prompt: () => Promise<void>; userChoice: Promise<{ outcome: "accepted" | "dismissed"; platform: string }> };
@@ -78,11 +79,11 @@ export function InstallPrompt() {
 
   if (!mode) return null;
   const native = mode === "android-native";
-  return <Modal className="install-modal" labelId="install-title" descriptionId="install-description" onDismiss={dismiss}>
+  return <DesignDialogShell className={dialogStyles.install} backdropClassName={dialogStyles.installBackdrop} labelId="install-title" descriptionId="install-description" onDismiss={dismiss}>
       <div className="install-mark" aria-hidden="true">C</div>
       <h2 id="install-title">Keep Candor close</h2>
       <p id="install-description">{mode === "ios" ? "Tap the Share icon in Safari, then choose Add to Home Screen." : native ? "Install Candor for a focused, app-like daily read." : "Open Chrome’s menu, then tap Add to Home screen or Install app."}</p>
       {native ? <button className="primary-button" type="button" onClick={install}>Install Candor</button> : null}
       <button className="text-button install-dismiss" type="button" onClick={dismiss}>{native ? "Not now" : "Got it"}</button>
-  </Modal>;
+  </DesignDialogShell>;
 }

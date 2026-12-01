@@ -58,7 +58,7 @@ export function DesignDialogShell({ children, labelId, descriptionId, onDismiss,
   children: ReactNode;
   labelId: string;
   descriptionId?: string;
-  onDismiss: () => void;
+  onDismiss?: () => void;
   kind?: "sheet" | "modal";
   className?: string;
   backdropClassName?: string;

@@ -148,14 +148,14 @@ export function CommentsSection({ storyId }: { storyId: string }) {
           onChange={(event) => setText(event.target.value)}
         />
         <div className="comment-form-actions">
-          <span>{text.length}/{MAX_COMMENT_LENGTH}</span>
+          <span data-near-limit={text.length >= MAX_COMMENT_LENGTH - 50}>{text.length}/{MAX_COMMENT_LENGTH}</span>
           <button type="submit" disabled={!text.trim() || submitting}>
             {submitting ? "Posting…" : "Post comment"}
           </button>
         </div>
       </form>
 
-      {error ? <div className="comment-error" role="alert"><p>{error}</p>
+      {error ? <div className="comment-error" role="alert"><p><span aria-hidden="true">!</span>{error}</p>
         {error.includes("available") ? <button className="text-button" type="button" onClick={loadComments}>Try again</button> : null}
       </div> : null}
       {loading ? <p className="comment-empty" role="status">Loading conversation…</p> : null}

@@ -4,8 +4,10 @@ import { type ReactNode, useCallback, useEffect, useRef, useState, useTransition
 import { useRouter } from "next/navigation";
 import { canOfferStreakFreeze, consumeStreakFreeze, getOrCreateAnonymousId, hasLocalSpotLeanAttempt, localDateKey, markStoryRead, readReadingStats, type ReadingStats } from "../lib/client-storage";
 import { isAnonymousUserReady, USER_READY_EVENT } from "./anonymous-user-bootstrap";
-import { FreezeIcon } from "./app-icons";
-import { Modal } from "./modal";
+import { FreezeIcon, LockIcon, UnlockIcon } from "./app-icons";
+import { DesignDialogShell } from "./design-primitives";
+import { GameLogo } from "./game-logo";
+import dialogStyles from "./phase5-dialogs.module.css";
 import { track } from "../lib/analytics";
 
 type DigestContext = { digestHref: string; stories: Array<{ id: string; headline: string; href: string }> };
@@ -248,7 +250,7 @@ export function StoryReadTracker({ storyId, category, contentDay, digestHref, ga
 
   return <>
     <div ref={sentinelRef} className="story-end-sentinel" aria-hidden="true" />
-    {showFreezePrompt ? <Modal className="streak-freeze-modal" labelId="freeze-title" descriptionId="freeze-description">
+    {showFreezePrompt ? <DesignDialogShell kind="modal" className={dialogStyles.freeze} labelId="freeze-title" descriptionId="freeze-description">
         <div className="freeze-symbol" aria-hidden="true"><FreezeIcon /></div>
         <h2 id="freeze-title">Protect your streak?</h2>
         <p id="freeze-description">Use a freeze to protect your {promptStats?.streak ?? 0}-day streak? In Spot the Lean, you’ve answered {promptStats?.gameCorrectCount ?? 0} of {promptStats?.gameTotalCount ?? 0} correctly overall.</p>
@@ -257,24 +259,27 @@ export function StoryReadTracker({ storyId, category, contentDay, digestHref, ga
           <button className="primary-button" type="button" disabled={applying} onClick={applyFreeze}>{applying ? "Applying…" : "Use my freeze"}</button>
           <button className="text-button" type="button" disabled={applying} onClick={continueWithoutFreeze}>Reset my streak</button>
         </div>
-    </Modal> : null}
-    {showGameInvite ? <Modal
-      className="game-invite-modal"
+    </DesignDialogShell> : null}
+    {showGameInvite ? <DesignDialogShell
+      kind="modal"
+      className={dialogStyles.invite}
       labelId="game-invite-title"
       descriptionId="game-invite-description"
       onDismiss={() => setShowGameInvite(false)}
     >
+      <span className={dialogStyles.gameSticker} aria-hidden="true"><GameLogo gameId="spot-the-lean" /></span>
       <p className="eyebrow">Quick challenge</p>
       <h2 id="game-invite-title">Think you can spot the lean?</h2>
-      <p id="game-invite-description">The outlet stays hidden. Read the framing, make your call, and see how sharp your instinct is.</p>
-      <button className="primary-button" type="button" onClick={startGame}>Try the guessing game</button>
+      <p id="game-invite-description">Read the excerpt and guess the outlet’s lean.</p>
+      <button className="primary-button" type="button" onClick={startGame}>Play</button>
       <button className="text-button game-invite-dismiss" type="button" onClick={() => setShowGameInvite(false)}>Maybe later</button>
-    </Modal> : null}
+    </DesignDialogShell> : null}
     {!showFreezePrompt ? (
       <div className="next-story-action" data-locked={!finished}>
         <p>{finished ? (nextStory ? "Continue your digest" : "That was the final story in today’s digest.") : "Read the article before proceeding"}</p>
         <button className="primary-button" type="button" disabled={!finished} aria-busy={navigating} onClick={continueReading}>
-          {navigating ? (nextStory ? "Opening story…" : "Opening digest…") : nextStory ? "Next story" : "Complete digest"}
+          <span className="gate-lock" data-open={finished} aria-hidden="true"><span className="gate-lock-closed"><LockIcon /></span><span className="gate-lock-open"><UnlockIcon /></span></span>
+          <span>{navigating ? (nextStory ? "Opening story…" : "Opening digest…") : nextStory ? "Next story" : "Complete digest"}</span>
         </button>
       </div>
     ) : null}
