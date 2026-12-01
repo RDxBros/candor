@@ -1,19 +1,12 @@
-import Link from "next/link";
+import { AppHeader } from "../../components/app-header";
 import { OfflineDigestLink } from "../../components/offline-digest-link";
-import { HeaderMenu } from "../../components/header-menu";
+import styles from "../phase5-fallback.module.css";
 
 export default function OfflinePage() {
   return (
-    <main id="main-content" className="screen">
-      <header className="brand-header">
-        <Link className="wordmark" href="/">Candor</Link>
-        <nav className="header-actions desktop-header-actions" aria-label="Main navigation">
-          <Link className="text-action" href="/game/badges">Badges</Link>
-          <Link className="text-action" href="/game">Games</Link>
-        </nav>
-        <HeaderMenu />
-      </header>
-      <section className="centered-state">
+    <main id="main-content" className={styles.page}>
+      <AppHeader />
+      <section className={styles.content}>
         <h1>You’re offline</h1>
         <p>Stories you’ve already opened remain available. Reconnect to refresh today’s digest.</p>
         <OfflineDigestLink />
