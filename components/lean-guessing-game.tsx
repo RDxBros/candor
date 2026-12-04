@@ -17,6 +17,7 @@ import {
 } from "../lib/client-storage";
 import { CheckIcon, XIcon } from "./app-icons";
 import { AppHeader } from "./app-header";
+import { AllSidesAttribution } from "./allsides-attribution";
 import { BadgeUnlockCelebration } from "./badge-unlock-celebration";
 import { analyticsContext, track, VisibleTimer } from "../lib/analytics";
 import { PLAY_SCORE_LINES } from "../lib/play-copy";
@@ -575,6 +576,7 @@ export function LeanGuessingGame({ cards, currentDay, preferredStoryId, mode, se
         <blockquote className="swipe-card-excerpt">{revealed ? <HighlightedPassage text={passage} terms={current.terms} startDelay={attempt?.is_correct ? 520 : 260} /> : passage}</blockquote>
         {revealed && attempt ? <div className="swipe-card-reveal">
           <p className="swipe-card-explanation">{explanationFor(current)}</p>
+          <AllSidesAttribution className="swipe-card-attribution" />
         </div> : null}
       </article>
     </div>

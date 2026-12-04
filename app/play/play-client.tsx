@@ -12,6 +12,7 @@ import { PLAY_FINAL_ROUND_MESSAGE, PLAY_SCORE_LINES } from "../../lib/play-copy"
 import { playFeedbackStorageKey, type PlayFeedbackReason } from "../../lib/play-feedback";
 import { PlayFeedbackSheet } from "./play-feedback-sheet";
 import { Modal } from "../../components/modal";
+import { AllSidesAttribution } from "../../components/allsides-attribution";
 import {
   buildPlayShareText, consecutivePlayStreak, daysBetween, formatPlayCountdown, lockPlayRound, recordPlayChoice,
   initialPlayScreen, normalizeStoredRound, playResultMarks, playRoundStorageKey, playStreakLabel, type PlayStoredRound
@@ -447,6 +448,7 @@ function Reveal({ round, stored, index, onNext, onResult, exiting, feedbackSent,
       {feedbackSent ? <p className={styles.feedbackSent}>Feedback sent</p> :
         <button type="button" className={styles.disagreeAction} onClick={onDisagree}>Disagree with this rating?</button>}
       {card.explanation ? <p className={styles.explanationTell}><b>The tell:</b> {card.explanation}</p> : null}
+      <AllSidesAttribution className={styles.allsidesAttribution} />
     </article>
     <button type="button" className={styles.primaryAction} onClick={onNext}>{index < round.cards.length - 1 ? "Next explanation" : "Back to results"}</button>
     {index < round.cards.length - 1 ? <button type="button" className={styles.explanationSkip} onClick={onResult}>Back to results</button> : null}

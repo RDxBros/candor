@@ -256,6 +256,8 @@
   margin-top: 10px;
   border-top: 2px solid var(--candor-muted-on-dark);
 }
+.root :global(.swipe-card-attribution) { display: block; margin-top: 8px; font-size: 12px; line-height: 1.35; }
+.root :global(.swipe-card-attribution a) { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
 
 .root :global(.swipe-card-outcome) {
   min-height: 32px;

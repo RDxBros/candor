@@ -321,6 +321,8 @@
 .disagreeAction { min-height: 44px; margin-top: 5px; padding: 8px 0; border: 0; background: none; color: var(--play-muted); font-size: 14px; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 .feedbackSent { margin: 8px 0 0; color: var(--play-muted); font-size: 14px; }
 .explanationTell { margin: 18px 0 0; padding-top: 16px; border-top: 2px solid var(--play-ink); font-size: 16px; line-height: 1.4; }
+.allsidesAttribution { display: block; margin-top: 12px; font-size: 12px; line-height: 1.35; }
+.allsidesAttribution a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
 .explanationSkip { min-height: 44px; align-self: center; padding: 8px 16px; color: var(--play-ink); background: transparent; border: 0; font-size: 15px; font-weight: 700; text-decoration: underline; cursor: pointer; }
 .revealScreen > .primaryAction { margin-top: auto; }
 .scoreCard {

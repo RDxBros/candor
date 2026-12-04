@@ -33,6 +33,8 @@
 .story :global(.difference-section) { padding: 26px 0; border-top: 1px solid var(--candor-secondary); }
 .story :global(.difference-section > p) { padding-top: 14px; border-top: 1px solid var(--candor-secondary); }
 .story :global(.story-source-section) { padding: 26px 0; }
+.sourceAttribution { display: block; margin-top: 8px; font-size: 13px; line-height: 1.4; }
+.sourceAttribution a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
 .story :global(.source-list) { display: grid; gap: 12px; }
 .story :global(.source-link) { width: calc(100% - 5px); min-height: 64px; padding: 12px 14px; display: flex; align-items: center; justify-content: space-between; gap: 14px; color: var(--candor-ink); background: var(--candor-card); border: 3px solid var(--candor-ink); border-radius: 14px; box-shadow: 5px 5px 0 var(--candor-ink); font-family: var(--candor-font); font-size: 15px; text-decoration: none; }
 .story :global(.source-link:hover) { transform: translateY(-2px); }

@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
 import { InfoTooltip } from "../../../components/info-tooltip";
+import { AllSidesAttribution } from "../../../components/allsides-attribution";
 import { CommentsSection } from "../../../components/comments-section";
 import { StoryReadTracker } from "../../../components/story-read-tracker";
 import { StoryHeader } from "../../../components/story-header";
@@ -99,6 +100,8 @@ export default async function StoryPage({ params, searchParams }: StoryPageProps
                 <h2 id="sources-heading">Sources</h2>
                 <InfoTooltip label="About source lean labels">
                   Lean labels describe each outlet’s general editorial perspective. They do not judge whether an individual report is accurate.
+                  <br />
+                  <AllSidesAttribution className={styles.sourceAttribution} />
                 </InfoTooltip>
               </div>
               <div className="source-list">
