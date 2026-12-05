@@ -1,0 +1,49 @@
+{
+  "id": "feed-c30d8663cddb6c8b",
+  "date": "2026-12-05",
+  "topics": [
+    "news_&_society"
+  ],
+  "headline": "5 new details from Huang's closed-door House hearing",
+  "sources": [
+    {
+      "outlet": "CBS News",
+      "excerpt": "Highlights from Nvidia CEO Jensen Huang's 12-hour House interview. It was the first time since being ousted and then reinstated as CEO that Nvidia's Jensen Huang appeared before lawmakers. The House members who questioned him were not satisfied.",
+      "url": "https://www.cbsnews.com/news/jensen-huang-transcript-release",
+      "source_id": "7f385ac6-9bf8-528c-8f8f-a1b033a38f27",
+      "bias_label": "left",
+      "feed_provenance": {
+        "url": "https://www.cbsnews.com/news/jensen-huang-transcript-release",
+        "published": "2026-12-05T06:35:36.000Z",
+        "retrieved": "2026-12-05T14:31:04.838Z"
+      }
+    },
+    {
+      "outlet": "The Hill",
+      "excerpt": "5 new details from Huang's closed-door House hearing. Nvidia CEO Jensen Huang is facing renewed scrutiny after the release of his closed-door testimony before a House panel earlier this week on Friday evening, in which lawmakers grilled him about his affair with a suspected Chinese spy. Reps.",
+      "url": "https://thehill.com/homenews/house/6261194-nvidia-ceo-jensen-huang-testimony",
+      "source_id": "3bbc2b06-19b4-50aa-b7c9-39b9f4d5bf2d",
+      "bias_label": "center",
+      "feed_provenance": {
+        "url": "https://thehill.com/homenews/house/6261194-nvidia-ceo-jensen-huang-testimony",
+        "published": "2026-12-05T14:27:55.000Z",
+        "retrieved": "2026-12-05T14:31:04.838Z"
+      }
+    },
+    {
+      "outlet": "New York Post",
+      "excerpt": "Nvidia CEO Jensen Huang was asked if he had a ‘memory disorder’ during congressional hearing where he responded ‘I don’t know’ or ‘I do not recall’ 260 times. The question about the Silicon Valley tech mogul’s possible cognitive impairment was revealed in the transcript, released Friday, of Huang’s testimony before the heads of the House Foreign Affairs Committee and select committee on the Chinese Communist Party.",
+      "url": "https://nypost.com/2026/12/05/us-news/nvidia-ceo-jensen-huang-was-asked-if-he-had-a-memory-disorder-during-congressional-hearing-where-he-responded-i-dont-know-or-i-do-not-recall-260-times",
+      "source_id": "52386c68-e511-5c63-9bda-f53ebb657ca5",
+      "bias_label": "right",
+      "feed_provenance": {
+        "url": "https://nypost.com/2026/12/05/us-news/nvidia-ceo-jensen-huang-was-asked-if-he-had-a-memory-disorder-during-congressional-hearing-where-he-responded-i-dont-know-or-i-do-not-recall-260-times",
+        "published": "2026-12-05T05:31:40.000Z",
+        "retrieved": "2026-12-05T14:31:04.838Z"
+      }
+    }
+  ],
+  "lean_comparison": true,
+  "game_eligible": false,
+  "framing_strength": 1
+}

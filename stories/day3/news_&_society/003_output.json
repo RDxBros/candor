@@ -1,0 +1,37 @@
+{
+  "id": "feed-b2ced65b70273c2d",
+  "generated": {
+    "what_happened": "President Donald Trump signed an executive order to rename California landmarks after actor John Wayne following a local decision in Orange County to remove Wayne's name from an airport. The actions included renaming the San Bernardino National Forest and Santiago Peak, the highest point in Orange County, in Wayne's honor. Trump also stated that the Federal Aviation Administration would continue to call the facility John Wayne Airport.",
+    "neutral_headline": "Trump Signs Executive Actions Renaming California Landmarks for John Wayne",
+    "whats_different": "Coverage across the sources was largely similar, with minor variations in specific details and focus. One report emphasized the administrative response, detailing the renaming of the San Bernardino National Forest and federal intentions regarding the airport name. Another source mentioned the renaming of both a forest and a peak while noting the timing of the Orange County vote. A third account centered on the renaming of Santiago Peak, noting that members of Wayne's family were present at the signing and framing the local airport decision as a dispute.",
+    "framing_strength": 1,
+    "keywords": [
+      {
+        "source_name": "NBC News",
+        "bias_label": "left",
+        "terms": [
+          "fires back"
+        ],
+        "explanation": "The term \"fires back\" emphasizes a responsive, retaliatory aspect to the executive actions."
+      },
+      {
+        "source_name": "NewsNation",
+        "bias_label": "center",
+        "terms": [
+          "renames California forest, peak"
+        ],
+        "explanation": "The phrase \"renames California forest, peak\" emphasizes the direct geographic outcomes of the announcement."
+      },
+      {
+        "source_name": "Washington Examiner",
+        "bias_label": "right",
+        "terms": [
+          "controversy"
+        ],
+        "explanation": "The word \"controversy\" emphasizes public disagreement surrounding the local airport decision."
+      }
+    ]
+  },
+  "generation_model": "gemini-3.8-flash",
+  "reviewed_by_human": false
+}

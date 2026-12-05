@@ -1,0 +1,9 @@
+{
+  "id": "feed-4f5b1d7ad4c4e842",
+  "generated": {
+    "what_happened": "The Premier League match between Manchester United and Coventry has been delayed. Protesting fans blocked the Manchester United team bus from leaving the club's Carrington training base. The club confirmed the delay of the scheduled match.",
+    "neutral_headline": "Manchester United Match Against Coventry Delayed Following Fan Protest"
+  },
+  "generation_model": "gemini-3.1-flash-lite",
+  "reviewed_by_human": false
+}

@@ -1,0 +1,9 @@
+{
+  "id": "feed-1fe5cb7917718035",
+  "generated": {
+    "what_happened": "Meta has enabled third-party messaging app interoperability for WhatsApp group chats within the European Economic Area. Balsio, formerly known as BirdyChat, is the first service to support this feature, which requires users on both platforms to enable third-party chat settings. The functionality is subject to a 20-person limit for mixed groups. This development follows Meta's initial rollout of third-party chat support in November 2025 to comply with the EU's Digital Markets Act.",
+    "neutral_headline": "WhatsApp Enables Third-Party Group Chat Interoperability in Europe"
+  },
+  "generation_model": "gemini-3.1-flash-lite",
+  "reviewed_by_human": false
+}

@@ -1,0 +1,44 @@
+{
+  "id": "feed-4f5b1d7ad4c4e842",
+  "date": "2026-12-05",
+  "topics": [
+    "sports_&_gaming"
+  ],
+  "headline": "Man Utd protest: Kick-off v Coventry delayed after fans block team leaving training ground",
+  "sources": [
+    {
+      "outlet": "Yahoo Sports",
+      "excerpt": "Man Utd protest: Kick-off v Coventry delayed after fans block team leaving training ground. Live text updates as supporter protest prevents Manchester United team bus leaving training ground for Premier League match against Coventry.",
+      "url": "https://sports.yahoo.com/soccer/articles/man-utd-protest-team-coach-140315170.html",
+      "source_id": "ccbdd533-a93e-5988-a94a-b7a3874e4fbe",
+      "feed_provenance": {
+        "url": "https://sports.yahoo.com/soccer/articles/man-utd-protest-team-coach-140315170.html",
+        "published": "2026-12-05T14:26:52.000Z",
+        "retrieved": "2026-12-05T14:31:04.838Z"
+      }
+    },
+    {
+      "outlet": "ESPN",
+      "excerpt": "Man United match vs. Coventry delayed after fans block team from leaving. Manchester United's Premier League clash with Coventry on Saturday has been delayed, the club has confirmed, as protesting United fans have been preventing players and staff from leaving their Carrington training base.",
+      "url": "https://www.espn.com/soccer/story/_/id/50691496/man-united-carrington-protest-coventry-premier-league",
+      "source_id": "b4789540-9468-53a0-a128-6110ee9efde2",
+      "feed_provenance": {
+        "url": "https://www.espn.com/soccer/story/_/id/50691496/man-united-carrington-protest-coventry-premier-league",
+        "published": "2026-12-05T14:23:30.000Z",
+        "retrieved": "2026-12-05T14:31:04.838Z"
+      }
+    },
+    {
+      "outlet": "Sky Sports",
+      "excerpt": "Man Utd confirm kick-off 'delayed' after team bus blocked by protestors. Man Utd's scheduled Premier League game with Coventry has been delayed after a group of protestors angry at the club's direction stopped the team bus from leaving their Carrington training base.",
+      "url": "https://news.sky.com/story/man-utd-protesters-stop-team-bus-leaving-carrington-in-effort-to-see-coventry-game-called-off-13620240",
+      "source_id": "0a95aaf9-960c-519d-a5ea-397d2a72f0de",
+      "feed_provenance": {
+        "url": "https://news.sky.com/story/man-utd-protesters-stop-team-bus-leaving-carrington-in-effort-to-see-coventry-game-called-off-13620240",
+        "published": "2026-12-05T12:54:00.000Z",
+        "retrieved": "2026-12-05T14:31:04.838Z"
+      }
+    }
+  ],
+  "lean_comparison": false
+}

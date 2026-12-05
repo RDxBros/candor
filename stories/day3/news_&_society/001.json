@@ -1,0 +1,49 @@
+{
+  "id": "feed-b472c0c20740c52b",
+  "date": "2026-12-05",
+  "topics": [
+    "news_&_society"
+  ],
+  "headline": "US Ambassador to UN Mike Waltz named as new White House press secretary",
+  "sources": [
+    {
+      "outlet": "CBS News",
+      "excerpt": "Trump names Mike Waltz as White House press secretary. President Trump announced late Friday that U.S. Ambassador to the United Nations Mike Waltz will serve as his next White House press secretary starting in January.",
+      "url": "https://www.cbsnews.com/news/trump-mike-waltz-white-house-press-secretary",
+      "source_id": "2136e8b8-0d58-5ccd-8264-aeee41280ebf",
+      "bias_label": "left",
+      "feed_provenance": {
+        "url": "https://www.cbsnews.com/news/trump-mike-waltz-white-house-press-secretary",
+        "published": "2026-12-05T04:47:54.000Z",
+        "retrieved": "2026-12-05T14:31:04.838Z"
+      }
+    },
+    {
+      "outlet": "BBC News",
+      "excerpt": "US Ambassador to UN Mike Waltz named as new White House press secretary. Waltz previously served as National Security Advisor but left the role after he mistakenly added a journalist to a sensitive Signal chat.",
+      "url": "https://www.bbc.co.uk/news/articles/c6894k714nelo?at_medium=RSS&at_campaign=rss",
+      "source_id": "75b375f3-2e3d-5e2a-8bf7-4b22a7338907",
+      "bias_label": "center",
+      "feed_provenance": {
+        "url": "https://www.bbc.co.uk/news/articles/c6894k714nelo?at_medium=RSS&at_campaign=rss",
+        "published": "2026-12-05T05:25:10.000Z",
+        "retrieved": "2026-12-05T14:31:04.838Z"
+      }
+    },
+    {
+      "outlet": "Washington Examiner",
+      "excerpt": "Trump taps Mike Waltz as next press secretary after exile at United Nations following ‘Signalgate’. President Donald Trump announced on Friday that United Nations Ambassador Mike Waltz will be the next White House press secretary.",
+      "url": "https://www.washingtonexaminer.com/news/white-house/4824134/trump-mike-waltz-white-house-press-secretary-united-nations",
+      "source_id": "94c36f51-8592-5669-879b-e00d76c794eb",
+      "bias_label": "right",
+      "feed_provenance": {
+        "url": "https://www.washingtonexaminer.com/news/white-house/4824134/trump-mike-waltz-white-house-press-secretary-united-nations",
+        "published": "2026-12-05T05:10:06.000Z",
+        "retrieved": "2026-12-05T14:31:04.838Z"
+      }
+    }
+  ],
+  "lean_comparison": true,
+  "game_eligible": false,
+  "framing_strength": 1
+}

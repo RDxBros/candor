@@ -1,0 +1,38 @@
+{
+  "id": "feed-b472c0c20740c52b",
+  "generated": {
+    "what_happened": "President Donald Trump announced on Friday that Mike Waltz will serve as the next White House press secretary. Waltz, who currently serves as the U.S. Ambassador to the United Nations, is scheduled to begin the new role in January. Sources differ on Waltz's professional history, with one source noting he previously served as National Security Advisor.",
+    "neutral_headline": "Donald Trump Names Mike Waltz as White House Press Secretary",
+    "whats_different": "Coverage is largely similar, though sources emphasize different aspects of Waltz's background. One source characterized his time at the United Nations as an exile and described his departure from a previous role as a result of a specific incident involving a messaging application. Another source noted his previous service as National Security Advisor without using those specific descriptors.",
+    "framing_strength": 1,
+    "keywords": [
+      {
+        "source_name": "CBS News",
+        "bias_label": "left",
+        "terms": [
+          "White House press secretary"
+        ],
+        "explanation": "The phrase \"White House press secretary\" emphasizes the specific position to which Waltz was appointed."
+      },
+      {
+        "source_name": "BBC News",
+        "bias_label": "center",
+        "terms": [
+          "National Security Advisor"
+        ],
+        "explanation": "The term \"National Security Advisor\" emphasizes the previous role held by Waltz."
+      },
+      {
+        "source_name": "Washington Examiner",
+        "bias_label": "right",
+        "terms": [
+          "exile",
+          "Signalgate"
+        ],
+        "explanation": "The words \"exile\" and \"Signalgate\" emphasize the circumstances surrounding Waltz's transition from his previous position."
+      }
+    ]
+  },
+  "generation_model": "gemini-3.1-flash-lite",
+  "reviewed_by_human": false
+}

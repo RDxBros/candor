@@ -1,0 +1,33 @@
+{
+  "id": "feed-7ba7ba0d264789ea",
+  "date": "2026-12-05",
+  "topics": [
+    "culture_&_entertainment"
+  ],
+  "headline": "Trump Signs Order Renaming San Bernardino National Forest After John Wayne",
+  "sources": [
+    {
+      "outlet": "The Hollywood Reporter",
+      "excerpt": "Trump Signs Order Renaming San Bernardino National Forest After John Wayne. California’s Orange County voted to drop the movie star’s name from its airport on Tuesday.",
+      "url": "https://www.hollywoodreporter.com/news/general-news/trump-rename-san-bernadino-national-forest-john-wayne-1236770015",
+      "source_id": "4cc58a99-e270-555f-b935-b4fd008d84e7",
+      "feed_provenance": {
+        "url": "https://www.hollywoodreporter.com/news/general-news/trump-rename-san-bernadino-national-forest-john-wayne-1236770015",
+        "published": "2026-12-05T04:51:25.000Z",
+        "retrieved": "2026-12-05T14:31:04.838Z"
+      }
+    },
+    {
+      "outlet": "Deadline",
+      "excerpt": "Trump Plans To Rename San Bernardino National Forest After John Wayne Following OC Airport Change. As Orange County strips John Wayne’s name from its airport, Trump has responded with yet another big U.S. renaming.",
+      "url": "https://deadline.com/2026/12/trump-rename-san-bernardino-forest-john-wayne-1237241413",
+      "source_id": "99645389-fd29-57ab-a41d-b465e6f316c1",
+      "feed_provenance": {
+        "url": "https://deadline.com/2026/12/trump-rename-san-bernardino-forest-john-wayne-1237241413",
+        "published": "2026-12-05T04:10:05.000Z",
+        "retrieved": "2026-12-05T14:31:04.838Z"
+      }
+    }
+  ],
+  "lean_comparison": false
+}

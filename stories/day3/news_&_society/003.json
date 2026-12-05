@@ -1,0 +1,49 @@
+{
+  "id": "feed-b2ced65b70273c2d",
+  "date": "2026-12-05",
+  "topics": [
+    "news_&_society"
+  ],
+  "headline": "Trump renames California’s Santiago Peak for John Wayne after airport name change controversy",
+  "sources": [
+    {
+      "outlet": "NBC News",
+      "excerpt": "Trump fires back with executive actions after John Wayne’s name removed from airport. The president signed an executive order renaming San Bernardino National Forest after the late film star, and said the FAA would still call it John Wayne Airport.",
+      "url": "https://www.nbcnews.com/politics/trump-administration/president-san-bernardino-national-forest-john-wayne-airport-santiago-p-rcna612928",
+      "source_id": "25fb8ecd-9b41-513f-90ec-0a6a58c0b001",
+      "bias_label": "left",
+      "feed_provenance": {
+        "url": "https://www.nbcnews.com/politics/trump-administration/president-san-bernardino-national-forest-john-wayne-airport-santiago-p-rcna612928",
+        "published": "2026-12-05T03:22:06.000Z",
+        "retrieved": "2026-12-05T14:31:04.838Z"
+      }
+    },
+    {
+      "outlet": "NewsNation",
+      "excerpt": "Trump renames California forest, peak for John Wayne. Earlier this week, Orange County voted to remove Wayne’s name from the county airport.",
+      "url": "https://www.newsnationnow.com/politics/trump-california-peak-named-john-wayne",
+      "source_id": "0d1b3217-483c-57f8-93f3-2809e6c07e22",
+      "bias_label": "center",
+      "feed_provenance": {
+        "url": "https://www.newsnationnow.com/politics/trump-california-peak-named-john-wayne",
+        "published": "2026-12-05T01:47:43.000Z",
+        "retrieved": "2026-12-05T14:31:04.838Z"
+      }
+    },
+    {
+      "outlet": "Washington Examiner",
+      "excerpt": "Trump renames California’s Santiago Peak for John Wayne after airport name change controversy. President Donald Trump renamed a California mountain after Hollywood legend John Wayne after a local government decided to strip the actor’s name from one of its airports. Surrounded by members of Wayne’s family, the president signed an executive order Friday naming Santiago Peak, the highest point in Orange County, as John Wayne Peak.",
+      "url": "https://www.washingtonexaminer.com/news/white-house/4824111/trump-california-santiago-peak-john-wayne",
+      "source_id": "0b640042-e141-5dd6-869a-ef13af373036",
+      "bias_label": "right",
+      "feed_provenance": {
+        "url": "https://www.washingtonexaminer.com/news/white-house/4824111/trump-california-santiago-peak-john-wayne",
+        "published": "2026-12-05T04:08:50.000Z",
+        "retrieved": "2026-12-05T14:31:04.838Z"
+      }
+    }
+  ],
+  "lean_comparison": true,
+  "game_eligible": false,
+  "framing_strength": 1
+}

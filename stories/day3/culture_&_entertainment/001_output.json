@@ -1,0 +1,9 @@
+{
+  "id": "feed-7ba7ba0d264789ea",
+  "generated": {
+    "what_happened": "President Trump signed an order to rename the San Bernardino National Forest after John Wayne. This action follows a vote by California’s Orange County to remove the actor's name from its airport. The renaming of the forest is described as a response to the change at the Orange County airport.",
+    "neutral_headline": "Trump Renames San Bernardino National Forest After John Wayne Following Orange County Airport Change"
+  },
+  "generation_model": "gemini-3.1-flash-lite",
+  "reviewed_by_human": false
+}

@@ -1,0 +1,37 @@
+{
+  "id": "feed-c30d8663cddb6c8b",
+  "generated": {
+    "what_happened": "Nvidia CEO Jensen Huang appeared before a House panel for a closed-door interview regarding his testimony. A transcript of the hearing was released on Friday. During the session, Huang faced questions from lawmakers.",
+    "neutral_headline": "Nvidia CEO Jensen Huang Testifies Before House Panel",
+    "whats_different": "Coverage was largely similar, though sources emphasized different aspects of the testimony. CBS News focused on the duration of the interview and the dissatisfaction of the lawmakers. The Hill highlighted that lawmakers questioned Huang about an alleged affair with a suspected Chinese spy. The New York Post emphasized the frequency with which Huang stated he did not recall information and noted that lawmakers questioned him about a potential memory disorder.",
+    "framing_strength": 1,
+    "keywords": [
+      {
+        "source_name": "CBS News",
+        "bias_label": "left",
+        "terms": [
+          "12-hour House interview"
+        ],
+        "explanation": "The phrase 12-hour House interview emphasizes the length of the session between the CEO and lawmakers."
+      },
+      {
+        "source_name": "The Hill",
+        "bias_label": "center",
+        "terms": [
+          "closed-door House hearing"
+        ],
+        "explanation": "The phrase closed-door House hearing emphasizes the private nature of the testimony provided by the CEO."
+      },
+      {
+        "source_name": "New York Post",
+        "bias_label": "right",
+        "terms": [
+          "memory disorder"
+        ],
+        "explanation": "The phrase memory disorder emphasizes the specific line of questioning regarding the CEO's cognitive state during the hearing."
+      }
+    ]
+  },
+  "generation_model": "gemini-3.1-flash-lite",
+  "reviewed_by_human": false
+}
