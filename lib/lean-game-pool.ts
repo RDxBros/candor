@@ -1,5 +1,5 @@
 import { resolveGameContent, type GameContentIssue } from "./game-content";
-import { isAvailableGameDay, isGameStoryEligible, qualifyingStoryExcerpts } from "./lean-game-pool-rules";
+import { isGameStoryEligible, publishedGameEntries, qualifyingStoryExcerpts } from "./lean-game-pool-rules";
 import { getAllStories } from "./stories";
 
 export type Lean = "left" | "center" | "right";
@@ -78,8 +78,7 @@ export async function buildLeanGamePool(
   options: { logIssues?: boolean; requestBound?: boolean; forceLog?: boolean } = {}
 ) {
   const entries = await getAllStories({ requestBound: options.requestBound });
-  const resolved = entries
-    .filter((entry) => isAvailableGameDay(entry.day, currentDay))
+  const resolved = publishedGameEntries(entries, currentDay)
     .map((entry) => cardsForGameStory(entry, options.logIssues !== false));
   const cards = resolved.flatMap((entry) => entry.cards);
   const storySizes = new Map<string, number>();

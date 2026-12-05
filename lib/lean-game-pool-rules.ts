@@ -11,6 +11,10 @@ export function isAvailableGameDay(day: string, currentDay: string) {
   return candidate !== null && current !== null ? candidate <= current : day === currentDay;
 }
 
+export function publishedGameEntries<T extends { day: string }>(entries: T[], currentDay: string) {
+  return entries.filter((entry) => isAvailableGameDay(entry.day, currentDay));
+}
+
 export function isGameStoryEligible(input: {
   category: string;
   leanComparison: boolean;
