@@ -10,6 +10,7 @@ import { TrackedVisibleSection } from "../../../components/tracked-visible-secti
 import { resolveGameContent } from "../../../lib/game-content";
 import { minimumStoryTimeMs } from "../../../lib/reading-requirements";
 import { getStory } from "../../../lib/stories";
+import { showLeanMetadata } from "../../../lib/story-source-presentation";
 import { parseSelectedTopics, topicLabel } from "../../../lib/topics";
 import styles from "../../../components/phase3.module.css";
 
@@ -60,6 +61,7 @@ export default async function StoryPage({ params, searchParams }: StoryPageProps
   const sources = [...story.sources].sort(
     (a, b) => (leanOrder[a.bias_label?.toLowerCase() ?? ""] ?? 3) - (leanOrder[b.bias_label?.toLowerCase() ?? ""] ?? 3)
   );
+  const showLeans = showLeanMetadata(isNewsComparison, sources);
   const keywords = story.generated?.keywords ?? [];
   const gameSources = story.sources.flatMap((source) => {
     const normalizedBias = source.bias_label?.toLowerCase();
@@ -101,21 +103,21 @@ export default async function StoryPage({ params, searchParams }: StoryPageProps
                 <InfoTooltip label="About source lean labels">
                   Lean labels describe each outlet’s general editorial perspective. They do not judge whether an individual report is accurate.
                   <br />
-                  <AllSidesAttribution className={styles.sourceAttribution} />
+                  {showLeans ? <AllSidesAttribution className={styles.sourceAttribution} /> : null}
                 </InfoTooltip>
               </div>
               <div className="source-list">
                 {sources.map((source) => {
-                  const label = leanLabel(source.bias_label);
+                  const label = showLeans ? leanLabel(source.bias_label) : undefined;
                   const url = sourceUrl(source.url);
                   return url ? (
                     <TrackedSourceLink key={source.source_id} href={url} outlet={source.outlet} lean={label} storyId={story.id} sourceId={source.source_id} day={day} track />
                   ) : (
                     <div className="source-entry" key={source.source_id}>
                       <div className="source-meta">
-                        <span className="lean-cluster">
+                        {label ? <span className="lean-cluster">
                           <span className="lean-label" data-lean={label.toLowerCase()}>{label}</span>
-                        </span>
+                        </span> : null}
                         <strong>{source.outlet}</strong>
                       </div>
                       <span className="source-link-unavailable">Link not provided</span>

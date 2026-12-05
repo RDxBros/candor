@@ -16,7 +16,9 @@ export type StorySource = {
 
 export type GeneratedContent = {
   what_happened?: string;
+  neutral_headline?: string;
   whats_different?: string;
+  framing_strength?: 0 | 1 | 2;
   keywords?: Array<{
     source_name: string;
     bias_label: string;
@@ -32,6 +34,7 @@ export type Story = {
   topics: string[];
   lean_comparison: boolean;
   game_eligible?: boolean;
+  framing_strength?: 0 | 1 | 2;
   headline: string;
   sources: StorySource[];
   category: TopicValue;
@@ -85,8 +88,10 @@ async function readGenerated(inputPath: string): Promise<GeneratedContent | null
     const content = generated as GeneratedContent;
     return {
       what_happened: content.what_happened,
+      neutral_headline: typeof content.neutral_headline === "string" && content.neutral_headline.trim() ? content.neutral_headline.trim() : undefined,
       whats_different:
         typeof content.whats_different === "string" ? content.whats_different : undefined,
+      framing_strength: [0, 1, 2].includes(content.framing_strength as number) ? content.framing_strength : undefined,
       keywords: Array.isArray(content.keywords)
         ? content.keywords.filter((item) =>
           item && typeof item.source_name === "string" && typeof item.bias_label === "string" &&
@@ -108,16 +113,19 @@ async function hydrateStory(file: string): Promise<Story | null> {
   const categoryName = path.basename(path.dirname(file));
   if (!isTopicValue(categoryName) || !raw.headline || !Array.isArray(raw.sources)) return null;
 
+  const generated = await readGenerated(file);
+
   return {
     id: raw.id?.trim() || `${categoryName}-${path.parse(file).name}`,
     date: raw.date,
     topics: Array.isArray(raw.topics) ? raw.topics : [],
     lean_comparison: raw.lean_comparison === true,
     game_eligible: typeof raw.game_eligible === "boolean" ? raw.game_eligible : undefined,
-    headline: raw.headline,
+    framing_strength: [0, 1, 2].includes(raw.framing_strength as number) ? raw.framing_strength : undefined,
+    headline: generated?.neutral_headline ?? raw.headline,
     sources: raw.sources,
     category: categoryName,
-    generated: await readGenerated(file)
+    generated
   };
 }
 
