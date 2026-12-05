@@ -2,15 +2,10 @@ import { access, readFile, readdir, stat, writeFile } from "node:fs/promises";
 import { randomUUID } from "node:crypto";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { getGeminiModel } from "./gemini-config.js";
+import { generateWithFallback, listTextModels, probeModelChain } from "./gemini-config.js";
 import { SYSTEM_INSTRUCTION } from "./system-instruction.js";
 
-const MODEL = getGeminiModel();
-const API_URL = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(MODEL)}:generateContent`;
 const OUTPUT_SUFFIX = "_output.json";
-const MAX_API_ATTEMPTS = readPositiveInteger("GEMINI_MAX_ATTEMPTS", 5);
-const RETRY_BASE_MS = readPositiveInteger("GEMINI_RETRY_BASE_MS", 2_000);
-const RETRY_MAX_MS = 30_000;
 
 const NEWS_RESPONSE_SCHEMA = {
   type: "OBJECT",
@@ -19,10 +14,13 @@ const NEWS_RESPONSE_SCHEMA = {
       type: "STRING",
       description: "A concise, neutral 3-5 sentence summary of agreed core facts."
     },
+    neutral_headline: { type: "STRING", description: "Short neutral headline derived only from what_happened and the supplied excerpts." },
     whats_different: {
       type: "STRING",
-      description: "A 2-4 sentence comparison of differences in focus, emphasis, or omission."
+      description: "A concise comparison grounded only in the supplied words. If framing is essentially the same, say so plainly."
     },
+    framing_strength: { type: "INTEGER", minimum: 0, maximum: 2,
+      description: "0 = no meaningful framing difference, 1 = some difference, 2 = clear difference." },
     keywords: {
       type: "ARRAY",
       description: "One or two representative verbatim phrases per source. Every phrase must appear exactly in the same source sentence of about 40 words or fewer and in the explanation.",
@@ -38,18 +36,18 @@ const NEWS_RESPONSE_SCHEMA = {
           },
           explanation: {
             type: "STRING",
-            description: "One concise sentence that repeats every listed term verbatim and explains what those exact phrases suggest about this source's stated lean, without claiming they prove accuracy or ideology."
+            description: "One concise sentence repeating every listed term and describing only what those words emphasize. Never mention or imply lean, ideology, or intent."
           }
         },
         required: ["source_name", "bias_label", "terms", "explanation"]
       }
     }
   },
-  required: ["what_happened", "whats_different", "keywords"]
+  required: ["what_happened", "neutral_headline", "whats_different", "framing_strength", "keywords"]
 };
 
 const SUMMARY_SYSTEM_INSTRUCTION =
-  "Write a single, concise neutral summary (3-5 sentences) combining the key facts from all provided source excerpts. Do not mention political leaning, do not compare sources against each other, do not generate a 'what's different' section. Just state what happened, drawing on all sources for a complete picture.";
+  "Write a concise neutral summary (3-5 sentences) using only facts, names, titles, numbers, and descriptions explicitly present in the supplied excerpts. Do not add general-knowledge context or infer motives. Call it a conflict only when sources state incompatible facts about the same thing, such as different numbers, dates, or outcomes. Different focus, additional details, or different wording of the same fact are not conflicts; combine compatible facts. Write a short neutral_headline using only facts in what_happened. Do not mention political leaning or compare source framing.";
 
 const SUMMARY_RESPONSE_SCHEMA = {
   type: "OBJECT",
@@ -57,41 +55,12 @@ const SUMMARY_RESPONSE_SCHEMA = {
     what_happened: {
       type: "STRING",
       description: "A single concise, neutral 3-5 sentence summary combining the key facts."
-    }
+    },
+    neutral_headline: { type: "STRING", description: "Short neutral headline derived only from what_happened and the supplied excerpts." }
   },
-  required: ["what_happened"]
+  required: ["what_happened", "neutral_headline"]
 };
 
-function readPositiveInteger(name, fallback) {
-  const value = Number.parseInt(process.env[name] || "", 10);
-  return Number.isInteger(value) && value > 0 ? value : fallback;
-}
-
-function isRetryableStatus(status) {
-  return status === 408 || status === 429 || status >= 500;
-}
-
-function retryDelayMs(response, failedAttempt) {
-  const retryAfter = response.headers.get("retry-after");
-  if (retryAfter !== null) {
-    const seconds = Number(retryAfter);
-    if (Number.isFinite(seconds) && seconds >= 0) return seconds * 1_000;
-
-    const retryDate = Date.parse(retryAfter);
-    if (Number.isFinite(retryDate)) return Math.max(0, retryDate - Date.now());
-  }
-
-  const exponentialDelay = Math.min(
-    RETRY_BASE_MS * 2 ** (failedAttempt - 1),
-    RETRY_MAX_MS
-  );
-  const jitter = 0.8 + Math.random() * 0.4;
-  return Math.round(exponentialDelay * jitter);
-}
-
-function wait(milliseconds) {
-  return new Promise((resolve) => setTimeout(resolve, milliseconds));
-}
 
 function outputPathFor(inputPath) {
   const parsed = path.parse(inputPath);
@@ -140,6 +109,13 @@ function validateStory(story) {
   }
   if (usesLeanComparison(story) && story.sources.length !== 3) {
     throw new Error("lean comparison stories must contain exactly three sources");
+  }
+  if (story.framing_strength !== undefined &&
+    (!Number.isInteger(story.framing_strength) || story.framing_strength < 0 || story.framing_strength > 2)) {
+    throw new Error("framing_strength must be 0, 1, or 2 when present");
+  }
+  if (story.framing_strength !== undefined && story.game_eligible !== (usesLeanComparison(story) && story.framing_strength === 2)) {
+    throw new Error("game_eligible must match framing_strength when rated");
   }
 
   const sourceIds = new Set();
@@ -209,48 +185,28 @@ function buildUserPrompt(story) {
     .join("\n\n---\n\n");
 
   if (leanComparison) {
-    return `Compare the three source excerpts below about one story. Base every statement only on the supplied text. Return the three requested sections in the provided JSON fields. For each keywords item, choose only one or two short verbatim terms from that source. Every selected term for a source must appear together in one complete source sentence of about 40 words or fewer, and must also appear verbatim in the explanation. The explanation must quote every selected term and explain what those exact phrases suggest about the source's supplied bias_label.\n\nHeadline: ${story.headline}\n\n${sources}`;
+    return `Compare the three source excerpts below about one story. Every fact, name, title, number, and description in what_happened and whats_different must be supported by the excerpts. Do not add general-knowledge context, job titles, reactions, or analyst commentary. Call it a conflict only when sources state incompatible facts about the same thing, such as different numbers, dates, or outcomes; describe that discrepancy without choosing a side. Different focus, additional details, or different wording of the same fact are not conflicts; describe different emphasis or combine compatible facts. Write a short neutral_headline using only facts in what_happened. If the sources frame the event essentially the same way, whats_different must say plainly that coverage was largely similar and identify only supported detail differences; never invent framing. Set framing_strength to 0 for no meaningful difference, 1 for some, or 2 for clear difference. For each keywords item, prefer short verbatim terms from that source's headline when they carry the framing. Every selected term for a source must appear together in one complete source sentence of about 40 words or fewer, and must also appear verbatim in the explanation. The explanation must quote every selected term and describe only what those words emphasize; it must not mention or imply the outlet's lean, ideology, or intent. The bias_label is metadata to copy into the output, never evidence of framing.\n\n${sources}`;
   }
 
-  return `Base the summary only on the supplied excerpts.\n\nHeadline: ${story.headline}\n\n${sources}`;
+  return `Every fact, name, title, number, and description in what_happened must be supported by the supplied excerpts. Do not add context from general knowledge, job titles, reactions, or analyst commentary. Call it a conflict only when sources state incompatible facts about the same thing, such as different numbers, dates, or outcomes; describe that discrepancy without choosing a side. Different focus, additional details, or different wording of the same fact are not conflicts; combine compatible facts. Write a short neutral_headline using only facts in what_happened.\n\n${sources}`;
 }
 
-function buildRequestBody(story) {
+function buildRequestBody(story, { conflictReminder = false } = {}) {
   const leanComparison = usesLeanComparison(story);
+  const reminder = conflictReminder
+    ? "\n\nREGENERATION CHECK: The previous draft used conflict wording. Only call sources conflicting or contradictory if they give incompatible numbers, dates, or outcomes for the same thing. A date and its equivalent relative time, different focus, added details, and paraphrases are compatible. Combine compatible facts or describe emphasis without conflict terminology."
+    : "";
   return {
     system_instruction: {
       parts: [{ text: leanComparison ? SYSTEM_INSTRUCTION : SUMMARY_SYSTEM_INSTRUCTION }]
     },
-    contents: [{ role: "user", parts: [{ text: buildUserPrompt(story) }] }],
+    contents: [{ role: "user", parts: [{ text: buildUserPrompt(story) + reminder }] }],
     generationConfig: {
       temperature: 0.2,
       responseMimeType: "application/json",
       responseSchema: leanComparison ? NEWS_RESPONSE_SCHEMA : SUMMARY_RESPONSE_SCHEMA
     }
   };
-}
-
-async function readResponsePayload(response) {
-  const body = await response.text();
-  try {
-    return JSON.parse(body);
-  } catch {
-    throw new Error(`Gemini returned a non-JSON HTTP response (${response.status}): ${body.slice(0, 300)}`);
-  }
-}
-
-function describeApiError(response, payload) {
-  const apiError = payload.error || {};
-  const details = Array.isArray(apiError.details)
-    ? apiError.details
-        .map((detail) => detail.reason || detail.errorInfo?.reason || detail.message)
-        .filter(Boolean)
-        .join(", ")
-    : "";
-  const description = [apiError.status, apiError.message || response.statusText, details]
-    .filter(Boolean)
-    .join(": ");
-  return `Gemini API request failed (${response.status}): ${description}`;
 }
 
 function validateGeneratedKeywords(generated, story) {
@@ -265,6 +221,9 @@ function validateGeneratedKeywords(generated, story) {
     if (!item || !Array.isArray(item.terms) || item.terms.length < 1 || item.terms.length > 2 ||
       typeof item.explanation !== "string" || !item.explanation.trim()) {
       throw new Error(`Gemini game content is incomplete for ${sourceName}`);
+    }
+    if (/\b(?:left[- ]leaning|right[- ]leaning|(?:left|right|center)[- ]framing|centrist|liberal|conservative|ideolog(?:y|ical)|political (?:lean|bias)|outlet(?:'s)? lean|intends? to|aims? to|seeks? to|tries? to|trying to|designed to)\b/iu.test(item.explanation)) {
+      throw new Error(`Gemini explanation implies lean or intent for ${sourceName}`);
     }
     for (const term of item.terms) {
       if (typeof term !== "string" || !term.trim() ||
@@ -282,6 +241,37 @@ function validateGeneratedKeywords(generated, story) {
     if (!snippet || snippet.split(/\s+/u).filter(Boolean).length > 40 ||
       !terms.every((term) => snippet.toLowerCase().includes(term))) {
       throw new Error(`Gemini game terms for ${sourceName} must fit together in one complete source sentence of 40 words or fewer`);
+    }
+  }
+}
+
+const UNSUPPORTED_CONTEXT = /\b(?:former\s+President|analysts|experts\s+say|observers)\b/giu;
+const CONFLICT_REVIEW_WORD = /\b(?:conflict(?:s|ed|ing)?|contradict\w*|sources\s+differ|differ\s+on|disagree(?:s|d|ing|ment)?|discrepanc(?:y|ies))\b/giu;
+
+function conflictReviewFlags(generated) {
+  const flags = [];
+  function visit(value, field) {
+    if (typeof value === "string") {
+      for (const match of value.matchAll(CONFLICT_REVIEW_WORD)) {
+        flags.push({ field, word: match[0].toLowerCase() });
+      }
+    } else if (Array.isArray(value)) {
+      value.forEach((item, index) => visit(item, `${field}[${index}]`));
+    } else if (value && typeof value === "object") {
+      for (const [key, item] of Object.entries(value)) visit(item, field ? `${field}.${key}` : key);
+    }
+  }
+  visit(generated, "");
+  return flags;
+}
+
+function validateGroundingPhrases(generated, story) {
+  const excerpts = story.sources.map((source) => source.excerpt).join(" ").toLowerCase().replace(/\s+/gu, " ");
+  for (const field of ["what_happened", "whats_different", "neutral_headline"]) {
+    for (const match of String(generated[field] ?? "").matchAll(UNSUPPORTED_CONTEXT)) {
+      if (!excerpts.includes(match[0].toLowerCase().replace(/\s+/gu, " "))) {
+        throw new Error(`unsupported context phrase in ${field}: ${match[0]}`);
+      }
     }
   }
 }
@@ -304,56 +294,54 @@ function extractGenerated(payload, story) {
     throw new Error("Gemini returned text that was not valid JSON");
   }
 
-  if (typeof generated.what_happened !== "string") {
+  if (typeof generated.what_happened !== "string" || typeof generated.neutral_headline !== "string" || !generated.neutral_headline.trim()) {
     throw new Error("Gemini output did not match the expected generated fields");
   }
 
   if (!usesLeanComparison(story)) {
-    return { what_happened: generated.what_happened };
+    validateGroundingPhrases(generated, story);
+    return { what_happened: generated.what_happened, neutral_headline: generated.neutral_headline.trim() };
   }
 
   if (
     typeof generated.whats_different !== "string" ||
+    !Number.isInteger(generated.framing_strength) || generated.framing_strength < 0 || generated.framing_strength > 2 ||
     !Array.isArray(generated.keywords)
   ) {
     throw new Error("Gemini output did not match the expected news comparison fields");
   }
+  if (generated.framing_strength === 0 && !/\b(?:similar|alike|same|no (?:clear|meaningful) difference|little difference)\b/iu.test(generated.whats_different)) {
+    throw new Error("framing_strength 0 must plainly say coverage is similar");
+  }
+  validateGroundingPhrases(generated, story);
   validateGeneratedKeywords(generated, story);
   return {
     what_happened: generated.what_happened,
+    neutral_headline: generated.neutral_headline.trim(),
     whats_different: generated.whats_different,
+    framing_strength: generated.framing_strength,
     keywords: generated.keywords
   };
 }
 
-async function generateStory(story, apiKey) {
-  for (let attempt = 1; attempt <= MAX_API_ATTEMPTS; attempt += 1) {
-    const response = await fetch(API_URL, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "x-goog-api-key": apiKey
-      },
-      body: JSON.stringify(buildRequestBody(story))
-    });
-    const payload = await readResponsePayload(response);
+function applyFramingStrength(story, strength) {
+  if (!usesLeanComparison(story)) return story;
+  if (!Number.isInteger(strength) || strength < 0 || strength > 2) throw new Error("invalid framing strength");
+  story.framing_strength = strength;
+  story.game_eligible = strength === 2;
+  validateStory(story);
+  return story;
+}
 
-    if (response.ok) return extractGenerated(payload, story);
-
-    const errorMessage = describeApiError(response, payload);
-    if (!isRetryableStatus(response.status) || attempt === MAX_API_ATTEMPTS) {
-      throw new Error(errorMessage);
+async function generateStory(story, apiKey, chain, onAttempt, options) {
+  const result = await generateWithFallback(buildRequestBody(story, options), apiKey, chain, {
+    validatePayload: (payload) => extractGenerated(payload, story),
+    onAttempt: ({ model, attempt, status }) => {
+      console.log(`  Gemini model=${model} attempt=${attempt} status=${status}`);
+      onAttempt?.();
     }
-
-    const delayMs = retryDelayMs(response, attempt);
-    console.warn(
-      `  Temporary API error (${response.status}); retrying in ${(delayMs / 1_000).toFixed(1)}s ` +
-        `(attempt ${attempt + 1}/${MAX_API_ATTEMPTS}).`
-    );
-    await wait(delayMs);
-  }
-
-  throw new Error("Gemini request exhausted all retry attempts");
+  });
+  return { generated: result.value, model: result.model };
 }
 
 async function hasReviewedOutput(outputPath) {
@@ -372,9 +360,10 @@ async function hasReviewedOutput(outputPath) {
   }
 }
 
-async function processFile(inputPath, rootFolder, apiKey, position, total) {
+async function processFile(inputPath, rootFolder, apiKey, chain, position, total, options = {}) {
   const relativePath = path.relative(rootFolder, inputPath);
   const outputPath = outputPathFor(inputPath);
+  let attempts = 0;
   console.log(`[${position}/${total}] ${relativePath}`);
 
   try {
@@ -383,23 +372,36 @@ async function processFile(inputPath, rootFolder, apiKey, position, total) {
     validateStory(story);
     if (await hasReviewedOutput(outputPath)) {
       console.log("  Skipped: paired output is already human-reviewed.");
-      return "skipped";
+      return { status: "skipped", attempts };
     }
     const mode = usesLeanComparison(story) ? "lean comparison" : "neutral summary";
-    console.log(`  Generating ${mode} with ${MODEL}...`);
-    const generated = await generateStory(story, apiKey);
+    console.log(`  Generating ${mode}...`);
+    const { generated, model } = await generateStory(story, apiKey, chain, () => { attempts += 1; }, options);
+    if (usesLeanComparison(story)) {
+      applyFramingStrength(story, generated.framing_strength);
+      await writeFile(inputPath, `${JSON.stringify(story, null, 2)}\n`, "utf8");
+    }
     const output = {
       id: story.id ?? path.parse(inputPath).name,
       generated,
+      generation_model: model,
       reviewed_by_human: false
     };
     await writeFile(outputPath, `${JSON.stringify(output, null, 2)}\n`, "utf8");
-    console.log(`  Saved: ${path.relative(rootFolder, outputPath)}`);
-    return "generated";
+    console.log(`  Saved: ${path.relative(rootFolder, outputPath)} | model=${model}`);
+    return { status: "generated", attempts };
   } catch (error) {
+    if (/^unsupported context phrase in (?:what_happened|whats_different|neutral_headline): /u.test(error.message)) {
+      console.log(`GROUNDING_REJECTED ${relativePath} | ${error.message}`);
+    }
     console.error(`  Failed: ${error.message}`);
-    return "failed";
+    return { status: "failed", reason: error.message, validationRule: error.validationRule,
+      failures: error.failures, attempts };
   }
+}
+
+async function generateStoryFile(inputPath, rootFolder, apiKey, chain, position = 1, total = 1, options = {}) {
+  return processFile(inputPath, rootFolder, apiKey, chain, position, total, options);
 }
 
 async function runBatch(folderPath, apiKey) {
@@ -412,13 +414,18 @@ async function runBatch(folderPath, apiKey) {
     throw new Error("GEMINI_API_KEY is not set. See README.md for PowerShell setup.");
   }
 
+  const available = process.env.GEMINI_MODEL_CHAIN
+    ? process.env.GEMINI_MODEL_CHAIN.split(",").map((model) => model.trim()).filter(Boolean)
+    : await listTextModels(apiKey);
+  const chain = (await probeModelChain(apiKey, available)).chain;
+  if (!chain.length) throw new Error("No available Gemini text-generation model in the configured chain");
   const files = await findStoryFiles(rootFolder);
   console.log(`Found ${files.length} story file${files.length === 1 ? "" : "s"} in ${rootFolder}.`);
 
   const totals = { generated: 0, skipped: 0, failed: 0 };
   for (const [index, inputPath] of files.entries()) {
-    const result = await processFile(inputPath, rootFolder, apiKey, index + 1, files.length);
-    totals[result] += 1;
+    const result = await processFile(inputPath, rootFolder, apiKey, chain, index + 1, files.length);
+    totals[result.status] += 1;
   }
 
   console.log(`Done: ${totals.generated} generated, ${totals.skipped} skipped, ${totals.failed} failed.`);
@@ -444,12 +451,17 @@ if (isMain) {
 }
 
 export {
+  applyFramingStrength,
   buildRequestBody,
   buildUserPrompt,
+  conflictReviewFlags,
+  extractGenerated,
   findStoryFiles,
+  generateStoryFile,
   usesLeanComparison,
   outputPathFor,
   runBatch,
   validateGeneratedKeywords,
+  validateGroundingPhrases,
   validateStory
 };
