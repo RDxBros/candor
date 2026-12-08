@@ -4,6 +4,9 @@ import { connection } from "next/server";
 import { getCurrentDay, resolveContentDay } from "./content-day";
 import { publishedDaysThrough } from "./content-day-shared";
 import { isTopicValue, type TopicValue } from "./topics";
+import type { MoreCoverageLink } from "./more-coverage";
+import { compareStoriesForDigest } from "./story-order";
+import { hydrateStoryData } from "./story-hydration";
 
 export type StorySource = {
   source_id: string;
@@ -37,6 +40,8 @@ export type Story = {
   framing_strength?: 0 | 1 | 2;
   headline: string;
   sources: StorySource[];
+  more_coverage?: MoreCoverageLink[];
+  coverage_count?: number;
   category: TopicValue;
   generated: GeneratedContent | null;
 };
@@ -115,18 +120,7 @@ async function hydrateStory(file: string): Promise<Story | null> {
 
   const generated = await readGenerated(file);
 
-  return {
-    id: raw.id?.trim() || `${categoryName}-${path.parse(file).name}`,
-    date: raw.date,
-    topics: Array.isArray(raw.topics) ? raw.topics : [],
-    lean_comparison: raw.lean_comparison === true,
-    game_eligible: typeof raw.game_eligible === "boolean" ? raw.game_eligible : undefined,
-    framing_strength: [0, 1, 2].includes(raw.framing_strength as number) ? raw.framing_strength : undefined,
-    headline: generated?.neutral_headline ?? raw.headline,
-    sources: raw.sources,
-    category: categoryName,
-    generated
-  };
+  return hydrateStoryData(raw, categoryName, generated, `${categoryName}-${path.parse(file).name}`);
 }
 
 export async function getStoryEntryByPath(storyPath: string) {
@@ -165,7 +159,7 @@ export async function getStories(dayOverride?: string): Promise<{ day: string; s
     }
   }
 
-  stories.sort((a, b) => a.category.localeCompare(b.category) || a.headline.localeCompare(b.headline));
+  stories.sort(compareStoriesForDigest);
   return { day, stories };
 }
 
