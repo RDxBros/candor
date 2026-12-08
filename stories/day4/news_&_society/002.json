@@ -1,0 +1,56 @@
+{
+  "id": "feed-90ca05ef29d96523",
+  "date": "2026-12-08",
+  "topics": [
+    "news_&_society"
+  ],
+  "headline": "Nvidia lawyer told House lawmakers how he learned about Jensen Huang’s affair with alleged Chinese spy",
+  "coverage_count": 4,
+  "sources": [
+    {
+      "outlet": "CBS News",
+      "excerpt": "Read the transcript of Nvidia general counsel Tim Teter's testimony. Nvidia general counsel Tim Teter testified behind closed doors last week before the House committees on Foreign Affairs and China.",
+      "url": "https://www.cbsnews.com/news/tim-teter-nvidia-general-counsel-testimony-house-committees",
+      "source_id": "4fda15ae-e55a-5f9d-861d-b9cea901f98c",
+      "bias_label": "left",
+      "feed_provenance": {
+        "url": "https://www.cbsnews.com/news/tim-teter-nvidia-general-counsel-testimony-house-committees",
+        "published": "2026-12-07T22:11:00.000Z",
+        "retrieved": "2026-12-08T13:00:33.813Z"
+      }
+    },
+    {
+      "outlet": "The Hill",
+      "excerpt": "House lawmakers release closed-door testimony from Nvidia's general counsel. House lawmakers on Monday released a 183-page transcript of its closed-door briefing with Nvidia's general counsel Tim Teter, underscoring the conversation left them with \"more questions\" despite the lawyer's \"candor.\"",
+      "url": "https://thehill.com/policy/technology/6264729-house-lawmakers-release-closed-door-testimony-from-nvidias-general-counsel",
+      "source_id": "7024e526-ad9d-5b8d-9727-e4121c68cac4",
+      "bias_label": "center",
+      "feed_provenance": {
+        "url": "https://thehill.com/policy/technology/6264729-house-lawmakers-release-closed-door-testimony-from-nvidias-general-counsel",
+        "published": "2026-12-08T00:43:42.000Z",
+        "retrieved": "2026-12-08T13:00:33.813Z"
+      }
+    },
+    {
+      "outlet": "New York Post",
+      "excerpt": "Nvidia lawyer told House lawmakers how he learned about Jensen Huang’s affair with alleged Chinese spy. \"I had a communication with Jensen where he acknowledged it,” Tim Teter said of how he learned about the Nvidia CEO's affair.",
+      "url": "https://nypost.com/2026/12/08/us-news/nvidia-lawyer-told-house-lawmakers-how-he-learned-about-jensen-huangs-affair-with-alleged-chinese-spy",
+      "source_id": "d64d522f-3a57-5011-80e2-a480e5e9e5ad",
+      "bias_label": "right",
+      "feed_provenance": {
+        "url": "https://nypost.com/2026/12/08/us-news/nvidia-lawyer-told-house-lawmakers-how-he-learned-about-jensen-huangs-affair-with-alleged-chinese-spy",
+        "published": "2026-12-08T05:04:30.000Z",
+        "retrieved": "2026-12-08T13:00:33.813Z"
+      }
+    }
+  ],
+  "more_coverage": [
+    {
+      "outlet": "Washington Times",
+      "url": "https://www.washingtontimes.com/news/2026/dec/7/nvidia-agreed-non-public-conditions-china-get-key-technology"
+    }
+  ],
+  "lean_comparison": true,
+  "game_eligible": true,
+  "framing_strength": 2
+}

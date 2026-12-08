@@ -1,0 +1,37 @@
+{
+  "id": "feed-8ef7d7b0bca45373",
+  "generated": {
+    "what_happened": "The Supreme Court heard oral arguments on Tuesday regarding a dispute over Arizona voting laws. The case involves requirements for residents to provide proof of U.S. citizenship when registering to vote using a state form. These legal challenges follow the recent midterm elections.",
+    "neutral_headline": "Supreme Court Hears Arguments on Arizona Voting Laws",
+    "whats_different": "Coverage was largely similar across the three sources, as all reported that the Supreme Court heard arguments on Tuesday regarding Arizona voting laws and citizenship requirements. The Washington Examiner provided additional context by noting the case follows the midterm elections and characterized the laws as being designed to prevent noncitizen voting. The Hill described the matter as a long-running dispute, while CBS News focused on the specific requirement for residents to show proof of citizenship when using a state form.",
+    "framing_strength": 1,
+    "keywords": [
+      {
+        "source_name": "CBS News",
+        "bias_label": "left",
+        "terms": [
+          "fight over Arizona voting laws"
+        ],
+        "explanation": "The phrase \"fight over Arizona voting laws\" emphasizes the contentious nature of the legal dispute being heard by the court."
+      },
+      {
+        "source_name": "The Hill",
+        "bias_label": "center",
+        "terms": [
+          "proof-of-citizenship requirements"
+        ],
+        "explanation": "The term \"proof-of-citizenship requirements\" highlights the specific administrative mandate at the center of the court's review."
+      },
+      {
+        "source_name": "Washington Examiner",
+        "bias_label": "right",
+        "terms": [
+          "prevent noncitizen voting"
+        ],
+        "explanation": "The phrase \"prevent noncitizen voting\" characterizes the stated objective of the Arizona laws being challenged."
+      }
+    ]
+  },
+  "generation_model": "gemini-3.1-flash-lite",
+  "reviewed_by_human": false
+}

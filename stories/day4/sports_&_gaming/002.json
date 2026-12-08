@@ -1,0 +1,33 @@
+{
+  "id": "feed-45ec48b94c27dad3",
+  "date": "2026-12-08",
+  "topics": [
+    "sports_&_gaming"
+  ],
+  "headline": "Rice signs new Arsenal contract until 2031",
+  "sources": [
+    {
+      "outlet": "Sky Sports",
+      "excerpt": "Rice signs new Arsenal contract until 2031. Declan Rice has signed a new long-term contract at Arsenal.",
+      "url": "https://news.sky.com/story/declan-rice-contract-arsenal-midfielder-extends-deal-at-premier-league-champions-until-2031-with-option-of-further-year-13519251",
+      "source_id": "0ae67fda-91e7-5149-a384-51af59c6804a",
+      "feed_provenance": {
+        "url": "https://news.sky.com/story/declan-rice-contract-arsenal-midfielder-extends-deal-at-premier-league-champions-until-2031-with-option-of-further-year-13519251",
+        "published": "2026-12-08T10:00:00.000Z",
+        "retrieved": "2026-12-08T13:00:33.813Z"
+      }
+    },
+    {
+      "outlet": "BBC Sport",
+      "excerpt": "Arsenal midfielder Rice commits to new long-term contract. Arsenal midfielder Declan Rice signs a new long-term contract which commits him to the club until 2031.",
+      "url": "https://www.bbc.co.uk/sport/football/articles/cmd71jwdjrnro?at_medium=RSS&at_campaign=rss",
+      "source_id": "97c5aff9-02d2-55f2-b1c3-8e54b436fdf1",
+      "feed_provenance": {
+        "url": "https://www.bbc.co.uk/sport/football/articles/cmd71jwdjrnro?at_medium=RSS&at_campaign=rss",
+        "published": "2026-12-08T08:11:06.000Z",
+        "retrieved": "2026-12-08T13:00:33.813Z"
+      }
+    }
+  ],
+  "lean_comparison": false
+}

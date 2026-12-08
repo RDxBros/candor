@@ -1,0 +1,40 @@
+{
+  "id": "feed-90ca05ef29d96523",
+  "generated": {
+    "what_happened": "House lawmakers on Monday released a 183-page transcript of a closed-door briefing with Nvidia general counsel Tim Teter. Teter testified last week before the House committees on Foreign Affairs and China regarding company matters. The testimony also included statements from Teter about learning of an affair involving Nvidia CEO Jensen Huang, with lawmakers noting the briefing left them with further questions.",
+    "neutral_headline": "House Lawmakers Release Transcript of Closed-Door Briefing With Nvidia General Counsel",
+    "whats_different": "Coverage differed in the specific focus of each outlet's reporting on the released testimony. One outlet provided a brief procedural overview noting that the testimony took place before two House committees. Another source focused on the length of the released transcript and reported that lawmakers described having additional questions following the briefing. A third outlet highlighted testimony concerning how the lawyer learned about an affair involving the company chief executive.",
+    "framing_strength": 2,
+    "keywords": [
+      {
+        "source_name": "CBS News",
+        "bias_label": "left",
+        "terms": [
+          "testified behind closed doors",
+          "House committees"
+        ],
+        "explanation": "The phrases testified behind closed doors and House committees highlight the confidential setting and legislative bodies involved in the appearance."
+      },
+      {
+        "source_name": "The Hill",
+        "bias_label": "center",
+        "terms": [
+          "183-page transcript",
+          "more questions"
+        ],
+        "explanation": "The phrases 183-page transcript and more questions highlight the public document released by lawmakers and their outcome following the briefing."
+      },
+      {
+        "source_name": "New York Post",
+        "bias_label": "right",
+        "terms": [
+          "Jensen Huang’s affair",
+          "alleged Chinese spy"
+        ],
+        "explanation": "The phrases Jensen Huang’s affair and alleged Chinese spy highlight the personal conduct and security elements mentioned in the lawyer's testimony."
+      }
+    ]
+  },
+  "generation_model": "gemini-3.5-flash",
+  "reviewed_by_human": false
+}

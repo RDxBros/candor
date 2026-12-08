@@ -1,0 +1,33 @@
+{
+  "id": "feed-a4ffbd29ae7c7e49",
+  "date": "2026-12-08",
+  "topics": [
+    "technology"
+  ],
+  "headline": "Meta will alert parents if their teens interact with an Instagram account tied to sextortion scams",
+  "sources": [
+    {
+      "outlet": "Engadget",
+      "excerpt": "Meta will alert parents if their teens interact with an Instagram account tied to sextortion scams. Sextortion has been cited in lawsuits against the company.",
+      "url": "https://www.engadget.com/2338848/meta-will-alert-parents-if-their-teens-interact-with-an-instagram-account-tied-to-sextortion-scams",
+      "source_id": "f3e96f3e-b1d9-5fd0-8496-b7f0bac72416",
+      "feed_provenance": {
+        "url": "https://www.engadget.com/2338848/meta-will-alert-parents-if-their-teens-interact-with-an-instagram-account-tied-to-sextortion-scams",
+        "published": "2026-12-08T12:00:00.000Z",
+        "retrieved": "2026-12-08T13:00:33.813Z"
+      }
+    },
+    {
+      "outlet": "The Verge",
+      "excerpt": "Instagram will alert parents when teens interact with likely sextortion scammers. Instagram already warns teen users when they're interacting with accounts that could belong to sextortion scammers, and now it will begin informing parents too. The alerts are designed to let parents know what's happened, provide support resources, and help teens learn to recognize the signs of potential scammers.",
+      "url": "https://www.theverge.com/tech/1051801/instagram-meta-sextortion-scam-accounts-teens-parent-alerts",
+      "source_id": "acc21445-3e23-54cd-b4a4-316c4767920b",
+      "feed_provenance": {
+        "url": "https://www.theverge.com/tech/1051801/instagram-meta-sextortion-scam-accounts-teens-parent-alerts",
+        "published": "2026-12-08T12:00:00.000Z",
+        "retrieved": "2026-12-08T13:00:33.813Z"
+      }
+    }
+  ],
+  "lean_comparison": false
+}

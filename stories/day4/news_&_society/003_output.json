@@ -1,0 +1,40 @@
+{
+  "id": "feed-3d5f65fb129c94c4",
+  "generated": {
+    "what_happened": "The Trump administration is allocating $300 million from a federal settlement with video-sharing app TikTok to fund projects in Washington, D.C., including a planned arch and city makeover. The settlement resolved claims regarding children's privacy laws. Vice President J.D. Vance and Attorney General Todd Blanche defended the spending decision on Monday, with Blanche stating that the Justice Department holds legal authority. BBC News reported that some experts are questioning the allocation.",
+    "neutral_headline": "Trump Administration Directs $300 Million TikTok Settlement to D.C. Projects",
+    "whats_different": "Coverage across the three outlets was largely similar in reporting that settlement money from TikTok is being used for D.C. projects, but the outlets differed in specific details. CBS News highlighted the underlying child privacy claims and specific plans for a D.C. makeover and arch. BBC News included Vice-President Vance's remarks about public use of the money alongside notes that experts questioned the decision. The Washington Times focused on official defenses of the move, citing statements from Vance and Attorney General Todd Blanche regarding Justice Department authority.",
+    "framing_strength": 1,
+    "keywords": [
+      {
+        "source_name": "CBS News",
+        "bias_label": "left",
+        "terms": [
+          "Trump's arch",
+          "D.C. makeover"
+        ],
+        "explanation": "The terms Trump's arch and D.C. makeover emphasize specific construction and redesign plans funded by the agreement."
+      },
+      {
+        "source_name": "BBC News",
+        "bias_label": "center",
+        "terms": [
+          "settlement funds",
+          "Trump's DC projects"
+        ],
+        "explanation": "The phrases settlement funds and Trump's DC projects emphasize the financial origin and planned destination of the money."
+      },
+      {
+        "source_name": "Washington Times",
+        "bias_label": "right",
+        "terms": [
+          "Blanche defends",
+          "Justice Dept. has authority"
+        ],
+        "explanation": "The phrases Blanche defends and Justice Dept. has authority emphasize legal justification and executive backing for the allocation."
+      }
+    ]
+  },
+  "generation_model": "gemini-3.5-flash",
+  "reviewed_by_human": false
+}

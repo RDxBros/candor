@@ -1,0 +1,44 @@
+{
+  "id": "feed-0dc224d45614ad74",
+  "date": "2026-12-07",
+  "topics": [
+    "technology"
+  ],
+  "headline": "SpaceX and Tesla have ended those merger talks",
+  "sources": [
+    {
+      "outlet": "Engadget",
+      "excerpt": "SpaceX and Tesla have ended those merger talks. \"The parties were unable to reach agreement on price and other terms.\"",
+      "url": "https://www.engadget.com/2338102/spacex-and-tesla-have-ended-those-merger-talks",
+      "source_id": "54bd8dcc-e5dd-5902-82aa-7ea6cda55298",
+      "feed_provenance": {
+        "url": "https://www.engadget.com/2338102/spacex-and-tesla-have-ended-those-merger-talks",
+        "published": "2026-12-07T17:13:57.000Z",
+        "retrieved": "2026-12-08T13:00:33.813Z"
+      }
+    },
+    {
+      "outlet": "TechCrunch",
+      "excerpt": "Tesla, SpaceX call off merger over disagreements on valuation. Tesla said it is also dissolving its special committee that was formed to handle the merger.",
+      "url": "https://techcrunch.com/2026/12/07/tesla-spacex-call-off-merger-over-disagreements-on-valuation",
+      "source_id": "872a54d1-f9ac-5fe7-a946-be36e772c665",
+      "feed_provenance": {
+        "url": "https://techcrunch.com/2026/12/07/tesla-spacex-call-off-merger-over-disagreements-on-valuation",
+        "published": "2026-12-07T14:09:15.000Z",
+        "retrieved": "2026-12-08T13:00:33.813Z"
+      }
+    },
+    {
+      "outlet": "Ars Technica",
+      "excerpt": "SpaceX and Tesla abandon merger, can't agree on how much Tesla is worth. Musk thinks merger \"would be a good idea,\" but Tesla's shareholders might not.",
+      "url": "https://arstechnica.com/space/2026/12/spacex-and-tesla-abandon-merger-cant-agree-on-how-much-tesla-is-worth",
+      "source_id": "06d15c9c-fcf2-5a61-a3db-a45781f61073",
+      "feed_provenance": {
+        "url": "https://arstechnica.com/space/2026/12/spacex-and-tesla-abandon-merger-cant-agree-on-how-much-tesla-is-worth",
+        "published": "2026-12-07T13:20:40.000Z",
+        "retrieved": "2026-12-08T13:00:33.813Z"
+      }
+    }
+  ],
+  "lean_comparison": false
+}

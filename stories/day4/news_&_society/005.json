@@ -1,0 +1,46 @@
+{
+  "id": "feed-18723fb04f115588",
+  "date": "2026-12-08",
+  "topics": [
+    "news_&_society"
+  ],
+  "headline": "Ocasio-Cortez 'horrified by the brutal killing of Jacky Jie Cai Liang'",
+  "coverage_count": 3,
+  "sources": [
+    {
+      "outlet": "The Hill",
+      "excerpt": "Ocasio-Cortez 'horrified by the brutal killing of Jacky Jie Cai Liang'. Rep. Alexandria Ocasio-Cortez (D-N.Y.) on Monday said she was \"horrified by the brutal killing\" of \"Jacky\" Jie Cai Liang, a Chinese immigrant chef killed in an attack on a Brooklyn subway platform last month.",
+      "url": "https://thehill.com/homenews/state-watch/6265132-alexandria-ocasio-cortez-jacky-liang-chef-murder-brooklyn",
+      "source_id": "f29825eb-0811-52aa-95bb-fe4a7f7f4df3",
+      "feed_provenance": {
+        "url": "https://thehill.com/homenews/state-watch/6265132-alexandria-ocasio-cortez-jacky-liang-chef-murder-brooklyn",
+        "published": "2026-12-08T12:47:20.000Z",
+        "retrieved": "2026-12-08T13:00:33.813Z"
+      }
+    },
+    {
+      "outlet": "BBC News",
+      "excerpt": "Charges against teen suspects in NYC killing of Liang Jie Cai upgraded to murder. Liang, a chef and Chinese immigrant, was on his way home from work when he was attacked on the subway.",
+      "url": "https://www.bbc.co.uk/news/articles/cm36grdj5wd5o?at_medium=RSS&at_campaign=rss",
+      "source_id": "3dc3a351-39b9-5ac9-98ce-d209723d708b",
+      "feed_provenance": {
+        "url": "https://www.bbc.co.uk/news/articles/cm36grdj5wd5o?at_medium=RSS&at_campaign=rss",
+        "published": "2026-12-08T12:34:08.000Z",
+        "retrieved": "2026-12-08T13:00:33.813Z"
+      }
+    },
+    {
+      "outlet": "NewsNation",
+      "excerpt": "Jacky Liang's family attorney says no evidence of hate crime so far. Liang worked 11-hour days, seven days a week, at a Chinese restaurant to support his family.",
+      "url": "https://www.newsnationnow.com/crime/chef-jacky-liang-nyc-subway-hate-crime",
+      "source_id": "dfaff898-53f8-50ad-a9f0-a9f7819b9220",
+      "feed_provenance": {
+        "url": "https://www.newsnationnow.com/crime/chef-jacky-liang-nyc-subway-hate-crime",
+        "published": "2026-12-08T10:35:47.000Z",
+        "retrieved": "2026-12-08T13:00:33.813Z"
+      }
+    }
+  ],
+  "lean_comparison": false,
+  "game_eligible": false
+}

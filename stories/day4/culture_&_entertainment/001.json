@@ -1,0 +1,33 @@
+{
+  "id": "feed-5def7a205d553422",
+  "date": "2026-12-08",
+  "topics": [
+    "culture_&_entertainment"
+  ],
+  "headline": "Robert Downey Jr. Teases ‘History’ Between Doctor Doom, Sue Storm and Reed Richards in ‘Avengers: Doomsday,’ Tells Pedro Pascal: ‘Me and Your Mrs. Get Into It’",
+  "sources": [
+    {
+      "outlet": "Variety",
+      "excerpt": "Robert Downey Jr. Teases ‘History’ Between Doctor Doom, Sue Storm and Reed Richards in ‘Avengers: Doomsday,’ Tells Pedro Pascal: ‘Me and Your Mrs. Get Into It’. Robert Downey Jr. is hinting at the tension between his character Doctor Doom, Vanessa Kirby’s Sue Storm and Pedro Pascal’s Reed Richards in “Avengers: Doomsday.”",
+      "url": "https://variety.com/2026/film/global/robert-downey-jr-doom-sue-reed-history-avengers-doomsday-1236968561",
+      "source_id": "b6cfe73e-9ca4-56d8-8c76-6c6c404a2bc1",
+      "feed_provenance": {
+        "url": "https://variety.com/2026/film/global/robert-downey-jr-doom-sue-reed-history-avengers-doomsday-1236968561",
+        "published": "2026-12-08T11:58:54.000Z",
+        "retrieved": "2026-12-08T13:00:33.813Z"
+      }
+    },
+    {
+      "outlet": "The Hollywood Reporter",
+      "excerpt": "‘Avengers: Doomsday’ Star Robert Downey Jr. Says Doctor Doom and Sue Storm Have “History,” Teases Pedro Pascal: “Me and Your Mrs. Get Into It”. RDJ also touted bringing the band back together and the \"mutual appreciation society\" on set.",
+      "url": "https://www.hollywoodreporter.com/movies/movie-news/avengers-doomsday-robert-downey-jr-doom-sue-storm-history-1236771750",
+      "source_id": "3ac31c84-b09a-5e24-add6-fe75c66cf2d9",
+      "feed_provenance": {
+        "url": "https://www.hollywoodreporter.com/movies/movie-news/avengers-doomsday-robert-downey-jr-doom-sue-storm-history-1236771750",
+        "published": "2026-12-08T11:53:00.000Z",
+        "retrieved": "2026-12-08T13:00:33.813Z"
+      }
+    }
+  ],
+  "lean_comparison": false
+}

@@ -1,0 +1,52 @@
+{
+  "id": "feed-919d186ba6ebbeae",
+  "date": "2026-12-08",
+  "topics": [
+    "news_&_society"
+  ],
+  "headline": "Far-right party will lead a German state for the first time since the Nazi era",
+  "coverage_count": 4,
+  "sources": [
+    {
+      "outlet": "NewsNation",
+      "excerpt": "Far-right party will lead a German state for the first time since the Nazi era. Multiple lawmakers turned their backs to Siegmund as he was sworn in.",
+      "url": "https://www.newsnationnow.com/world/ap-a-far-right-party-could-govern-a-german-state-for-the-first-time-since-the-nazi-era",
+      "source_id": "69863d64-2170-502d-a7e9-dad6c732bf01",
+      "feed_provenance": {
+        "url": "https://www.newsnationnow.com/world/ap-a-far-right-party-could-govern-a-german-state-for-the-first-time-since-the-nazi-era",
+        "published": "2026-12-08T12:51:00.000Z",
+        "retrieved": "2026-12-08T13:00:33.813Z"
+      }
+    },
+    {
+      "outlet": "BBC News",
+      "excerpt": "Far right takes power in German state for first time since World War Two. Opponents had tried to stop the AfD from forming its first regional government in Saxony-Anhalt.",
+      "url": "https://www.bbc.co.uk/news/articles/cj5y177legd0o?at_medium=RSS&at_campaign=rss",
+      "source_id": "94b95e1f-e309-584e-95f6-f96e6dfcad04",
+      "feed_provenance": {
+        "url": "https://www.bbc.co.uk/news/articles/cj5y177legd0o?at_medium=RSS&at_campaign=rss",
+        "published": "2026-12-08T12:47:17.000Z",
+        "retrieved": "2026-12-08T13:00:33.813Z"
+      }
+    },
+    {
+      "outlet": "CBS News",
+      "excerpt": "Germany's far-right AfD wins state leadership post for first time. For the first time since WWII, a German state will have a far-right leader, as the AfD's Ulrich Siegmund secures the Saxony-Anhalt premiership.",
+      "url": "https://www.cbsnews.com/news/germany-afd-ulrich-siegmund-saxony-anhalt-premier-victory-far-right",
+      "source_id": "4ca31624-9f62-527e-87fa-adb141bcc4c3",
+      "feed_provenance": {
+        "url": "https://www.cbsnews.com/news/germany-afd-ulrich-siegmund-saxony-anhalt-premier-victory-far-right",
+        "published": "2026-12-08T12:15:02.000Z",
+        "retrieved": "2026-12-08T13:00:33.813Z"
+      }
+    }
+  ],
+  "more_coverage": [
+    {
+      "outlet": "NBC News",
+      "url": "https://www.nbcnews.com/world/germany/alternative-for-germany-afd-win-far-right-state-government-wwii-rcna613455"
+    }
+  ],
+  "lean_comparison": false,
+  "game_eligible": false
+}

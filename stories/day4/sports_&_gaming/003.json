@@ -1,0 +1,33 @@
+{
+  "id": "feed-55e9376b6d7cdb09",
+  "date": "2026-12-07",
+  "topics": [
+    "sports_&_gaming"
+  ],
+  "headline": "Man Utd drawn away to Chelsea in FA Cup third round",
+  "sources": [
+    {
+      "outlet": "BBC Sport",
+      "excerpt": "Man Utd drawn away to Chelsea in FA Cup third round. Manchester United drawn away to Chelsea in the third round of the FA Cup - one of six all-Premier League ties.",
+      "url": "https://www.bbc.co.uk/sport/football/articles/cm792j5y2vdvo?at_medium=RSS&at_campaign=rss",
+      "source_id": "34d93e55-7e91-5623-8076-ea80cff1d93c",
+      "feed_provenance": {
+        "url": "https://www.bbc.co.uk/sport/football/articles/cm792j5y2vdvo?at_medium=RSS&at_campaign=rss",
+        "published": "2026-12-07T19:31:34.000Z",
+        "retrieved": "2026-12-08T13:00:33.813Z"
+      }
+    },
+    {
+      "outlet": "Sky Sports",
+      "excerpt": "Man Utd face trip to Chelsea in FA Cup third round. Manchester United have been drawn against Chelsea in the FA Cup third round.",
+      "url": "https://news.sky.com/story/fa-cup-third-round-draw-man-utd-face-chelsea-liverpool-go-to-nottingham-forest-and-non-league-barrow-get-premier-league-opponents-13621093",
+      "source_id": "4ea67f98-53e2-5618-b67e-f34ded56a344",
+      "feed_provenance": {
+        "url": "https://news.sky.com/story/fa-cup-third-round-draw-man-utd-face-chelsea-liverpool-go-to-nottingham-forest-and-non-league-barrow-get-premier-league-opponents-13621093",
+        "published": "2026-12-07T19:10:00.000Z",
+        "retrieved": "2026-12-08T13:00:33.813Z"
+      }
+    }
+  ],
+  "lean_comparison": false
+}

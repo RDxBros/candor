@@ -1,0 +1,56 @@
+{
+  "id": "feed-3d5f65fb129c94c4",
+  "date": "2026-12-08",
+  "topics": [
+    "news_&_society"
+  ],
+  "headline": "Trump's arch, D.C. makeover funded by TikTok settlement with DOJ",
+  "coverage_count": 4,
+  "sources": [
+    {
+      "outlet": "CBS News",
+      "excerpt": "Trump's arch, D.C. makeover funded by TikTok settlement with DOJ. The Trump administration is using a $300 million payment from TikTok to settle claims regarding child privacy laws to remake part of the nation's capital.",
+      "url": "https://www.cbsnews.com/news/trumps-triumphal-arch-d-c-makeover-tiktok-settlement",
+      "source_id": "c1957bda-ead7-5ae4-89ef-8c7cc1e4bbf8",
+      "bias_label": "left",
+      "feed_provenance": {
+        "url": "https://www.cbsnews.com/news/trumps-triumphal-arch-d-c-makeover-tiktok-settlement",
+        "published": "2026-12-08T01:14:53.000Z",
+        "retrieved": "2026-12-08T13:00:33.813Z"
+      }
+    },
+    {
+      "outlet": "BBC News",
+      "excerpt": "White House uses $300m in settlement funds for Trump's DC projects. Vice-President JD Vance says the money is being used to \"benefit\" the American people but some experts are questioning the move.",
+      "url": "https://www.bbc.co.uk/news/articles/cwj05vd72g18o?at_medium=RSS&at_campaign=rss",
+      "source_id": "b873befd-b0d4-56eb-94a5-92d3c6a06217",
+      "bias_label": "center",
+      "feed_provenance": {
+        "url": "https://www.bbc.co.uk/news/articles/cwj05vd72g18o?at_medium=RSS&at_campaign=rss",
+        "published": "2026-12-07T20:59:09.000Z",
+        "retrieved": "2026-12-08T13:00:33.813Z"
+      }
+    },
+    {
+      "outlet": "Washington Times",
+      "excerpt": "Blanche defends using TikTok settlement funds for Trump projects, says Justice Dept. has authority. Vice President J.D. Vance and Attorney General Todd Blanche on Monday defended the Trump administration's decision to spend $300 million from a federal settlement with video-sharing app TikTok on the president's Washington projects.",
+      "url": "https://www.washingtontimes.com/news/2026/dec/7/blanche-defends-using-tiktok-settlement-funds-trump-projects-says",
+      "source_id": "6c68fa45-9eaa-5ce3-848f-105e5ccfcf87",
+      "bias_label": "right",
+      "feed_provenance": {
+        "url": "https://www.washingtontimes.com/news/2026/dec/7/blanche-defends-using-tiktok-settlement-funds-trump-projects-says",
+        "published": "2026-12-07T20:03:52.000Z",
+        "retrieved": "2026-12-08T13:00:33.813Z"
+      }
+    }
+  ],
+  "more_coverage": [
+    {
+      "outlet": "NPR",
+      "url": "https://www.npr.org/2026/12/07/nx-s1-6067974/trump-arch-tiktok-settlement-money"
+    }
+  ],
+  "lean_comparison": true,
+  "game_eligible": false,
+  "framing_strength": 1
+}

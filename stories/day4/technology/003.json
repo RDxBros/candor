@@ -1,0 +1,33 @@
+{
+  "id": "feed-2c4323d6b8267e64",
+  "date": "2026-12-08",
+  "topics": [
+    "technology"
+  ],
+  "headline": "Instagram, YouTube, TikTok and More to Be Banned for U.K. Teens Under 16 Starting in May",
+  "sources": [
+    {
+      "outlet": "Variety",
+      "excerpt": "Instagram, YouTube, TikTok and More to Be Banned for U.K. Teens Under 16 Starting in May. Britain will bar under-16s from holding accounts on social media platforms from May 26, 2027, under regulations laid before the U.K. parliament on Tuesday. The government expects the restrictions to cover YouTube, TikTok, Instagram, Snapchat, Facebook, X, Reddit, Threads and Twitch.",
+      "url": "https://variety.com/2026/digital/news/instagram-youtube-tiktok-banned-uk-under-16s-may-2-1236968559",
+      "source_id": "24f14ab8-198e-5a26-85dd-83f2dd1a1490",
+      "feed_provenance": {
+        "url": "https://variety.com/2026/digital/news/instagram-youtube-tiktok-banned-uk-under-16s-may-2-1236968559",
+        "published": "2026-12-08T10:10:30.000Z",
+        "retrieved": "2026-12-08T13:00:33.813Z"
+      }
+    },
+    {
+      "outlet": "Deadline",
+      "excerpt": "Teen Social Media Ban Coming To UK In May As Government Says Tech Giants Can Avoid Ban If They Remove “Harmful Features”. UK teens have a date for when they will be unable to access dozens of social media platforms. The government revealed more information about its “world leading” social media ban today including that it will come into force on May 26 and could include around 150 platforms.",
+      "url": "https://deadline.com/2026/12/uk-social-media-ban-coming-may-youtube-facebook-1237244007",
+      "source_id": "ce0deed7-de29-52b4-8b55-a27a241aa37e",
+      "feed_provenance": {
+        "url": "https://deadline.com/2026/12/uk-social-media-ban-coming-may-youtube-facebook-1237244007",
+        "published": "2026-12-08T09:44:25.000Z",
+        "retrieved": "2026-12-08T13:00:33.813Z"
+      }
+    }
+  ],
+  "lean_comparison": false
+}

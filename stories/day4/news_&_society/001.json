@@ -1,0 +1,60 @@
+{
+  "id": "feed-8ef7d7b0bca45373",
+  "date": "2026-12-08",
+  "topics": [
+    "news_&_society"
+  ],
+  "headline": "Supreme Court to hear fight over Arizona voting laws",
+  "coverage_count": 5,
+  "sources": [
+    {
+      "outlet": "CBS News",
+      "excerpt": "Supreme Court to hear fight over Arizona voting laws. The Supreme Court on Tuesday is hearing arguments in a dispute over Arizona voting laws, including one that requires residents to show proof of citizenship when they register to vote using a state form.",
+      "url": "https://www.cbsnews.com/news/supreme-court-to-hear-fight-over-arizona-voting-laws",
+      "source_id": "f571424d-c589-5841-b60f-06b1ded79ca8",
+      "bias_label": "left",
+      "feed_provenance": {
+        "url": "https://www.cbsnews.com/news/supreme-court-to-hear-fight-over-arizona-voting-laws",
+        "published": "2026-12-08T12:41:39.000Z",
+        "retrieved": "2026-12-08T13:00:33.813Z"
+      }
+    },
+    {
+      "outlet": "The Hill",
+      "excerpt": "Supreme Court to weigh Arizona's proof-of-citizenship requirements for voting. The Supreme Court is poised to hear oral arguments Tuesday in a long-running dispute over a pair of Arizona voting laws that requires proof of U.S. citizenship to register to vote.",
+      "url": "https://thehill.com/homenews/campaign/6264741-supreme-court-arizona-voting-laws-citizenship",
+      "source_id": "5dcf5f6d-3400-5a11-872f-08006119c767",
+      "bias_label": "center",
+      "feed_provenance": {
+        "url": "https://thehill.com/homenews/campaign/6264741-supreme-court-arizona-voting-laws-citizenship",
+        "published": "2026-12-08T11:00:00.000Z",
+        "retrieved": "2026-12-08T13:00:33.813Z"
+      }
+    },
+    {
+      "outlet": "Washington Examiner",
+      "excerpt": "Arizona’s efforts to prevent noncitizen voting face Supreme Court scrutiny. The Supreme Court will grapple with a pair of challenges to Arizona’s voting laws designed to prevent noncitizens from voting in elections on Tuesday as the high court wades again into election lawsuits after the midterm elections. The high court will hear oral arguments in Republican National Committee v.",
+      "url": "https://www.washingtonexaminer.com/news/supreme-court/4825414/arizona-noncitizen-voting-supreme-court",
+      "source_id": "4ff3c1b7-d48c-5173-a335-0f566afcfd70",
+      "bias_label": "right",
+      "feed_provenance": {
+        "url": "https://www.washingtonexaminer.com/news/supreme-court/4825414/arizona-noncitizen-voting-supreme-court",
+        "published": "2026-12-08T11:00:00.000Z",
+        "retrieved": "2026-12-08T13:00:33.813Z"
+      }
+    }
+  ],
+  "more_coverage": [
+    {
+      "outlet": "NPR",
+      "url": "https://www.npr.org/2026/12/08/nx-s1-6065568/supreme-court-rnc-mi-familia-vota-republican"
+    },
+    {
+      "outlet": "NBC News",
+      "url": "https://www.nbcnews.com/politics/supreme-court/supreme-court-weighs-proof-citizenship-register-vote-arizona-rcna610229"
+    }
+  ],
+  "lean_comparison": true,
+  "game_eligible": false,
+  "framing_strength": 1
+}

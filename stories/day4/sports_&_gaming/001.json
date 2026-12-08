@@ -1,0 +1,33 @@
+{
+  "id": "feed-85324ef09239d102",
+  "date": "2026-12-08",
+  "topics": [
+    "sports_&_gaming"
+  ],
+  "headline": "Trump receives New York Knicks NBA championship ring",
+  "sources": [
+    {
+      "outlet": "Sky Sports",
+      "excerpt": "Trump receives New York Knicks NBA championship ring. President Donald Trump now owns an NBA championship ring from the New York Knicks, his favourite team.",
+      "url": "https://news.sky.com/story/donald-trump-receives-nba-championship-ring-from-new-york-knicks-owner-james-dolan-despite-players-white-house-snub-13621483",
+      "source_id": "487a5600-509b-5d19-80c3-8fe6157320ca",
+      "feed_provenance": {
+        "url": "https://news.sky.com/story/donald-trump-receives-nba-championship-ring-from-new-york-knicks-owner-james-dolan-despite-players-white-house-snub-13621483",
+        "published": "2026-12-08T10:38:00.000Z",
+        "retrieved": "2026-12-08T13:00:33.813Z"
+      }
+    },
+    {
+      "outlet": "BBC Sport",
+      "excerpt": "Trump given NBA championship ring by Knicks owner. New York Knicks owner James Dolan gives US President Donald Trump an NBA championship ring after a report that the team's players chose to skip a White House visit.",
+      "url": "https://www.bbc.co.uk/sport/basketball/articles/cm4gn0qwzj71o?at_medium=RSS&at_campaign=rss",
+      "source_id": "f88a20a7-b283-5008-b918-7ff7c08284f6",
+      "feed_provenance": {
+        "url": "https://www.bbc.co.uk/sport/basketball/articles/cm4gn0qwzj71o?at_medium=RSS&at_campaign=rss",
+        "published": "2026-12-08T07:54:44.000Z",
+        "retrieved": "2026-12-08T13:00:33.813Z"
+      }
+    }
+  ],
+  "lean_comparison": false
+}
