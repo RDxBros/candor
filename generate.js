@@ -12,7 +12,7 @@ const NEWS_RESPONSE_SCHEMA = {
   properties: {
     what_happened: {
       type: "STRING",
-      description: "A concise, neutral 3-5 sentence summary of agreed core facts."
+      description: "A concise, neutral summary of supported core facts, up to 3-6 sentences when the material supports that length; never pad."
     },
     neutral_headline: { type: "STRING", description: "Short neutral headline derived only from what_happened and the supplied excerpts." },
     whats_different: {
@@ -47,14 +47,14 @@ const NEWS_RESPONSE_SCHEMA = {
 };
 
 const SUMMARY_SYSTEM_INSTRUCTION =
-  "Write a concise neutral summary (3-5 sentences) using only facts, names, titles, numbers, and descriptions explicitly present in the supplied excerpts. Do not add general-knowledge context or infer motives. Call it a conflict only when sources state incompatible facts about the same thing, such as different numbers, dates, or outcomes. Different focus, additional details, or different wording of the same fact are not conflicts; combine compatible facts. Write a short neutral_headline using only facts in what_happened. Do not mention political leaning or compare source framing.";
+  "Write a concise neutral summary using only facts, names, titles, numbers, and descriptions explicitly present in the summary material. It may run 3-6 sentences when the material supports that length; never pad. Do not add general-knowledge context or infer motives. Call it a conflict only when sources state incompatible facts about the same thing, such as different numbers, dates, or outcomes. Different focus, additional details, or different wording of the same fact are not conflicts; combine compatible facts. Write a short neutral_headline using only facts in what_happened. Do not mention political leaning or compare source framing.";
 
 const SUMMARY_RESPONSE_SCHEMA = {
   type: "OBJECT",
   properties: {
     what_happened: {
       type: "STRING",
-      description: "A single concise, neutral 3-5 sentence summary combining the key facts."
+      description: "A concise neutral summary combining supported facts; 3-6 sentences if the material supports it, never padded."
     },
     neutral_headline: { type: "STRING", description: "Short neutral headline derived only from what_happened and the supplied excerpts." }
   },
@@ -103,6 +103,20 @@ function validateStory(story) {
   }
   if (!Array.isArray(story.sources) || story.sources.length < 2 || story.sources.length > 3) {
     throw new Error("sources must contain two or three entries");
+  }
+  if (story.more_coverage !== undefined) {
+    if (!Array.isArray(story.more_coverage) || story.more_coverage.length > 6) throw new Error("more_coverage must have at most six entries");
+    const urls = new Set(story.sources.map((source) => source.url));
+    for (const entry of story.more_coverage) {
+      if (!entry || typeof entry.outlet !== "string" || !entry.outlet.trim() || typeof entry.url !== "string") throw new Error("invalid more_coverage entry");
+      let url;
+      try { url = new URL(entry.url); } catch { throw new Error("invalid more_coverage URL"); }
+      if (url.protocol !== "https:" || urls.has(url.toString())) throw new Error("more_coverage needs a unique HTTPS URL outside main sources");
+      urls.add(url.toString());
+    }
+  }
+  if (story.coverage_count !== undefined && (!Number.isSafeInteger(story.coverage_count) || story.coverage_count < story.sources.length)) {
+    throw new Error("coverage_count must be at least the number of main sources");
   }
   if (typeof story.lean_comparison !== "boolean") {
     throw new Error("lean_comparison must be true or false");
@@ -172,7 +186,7 @@ async function ensureSourceIds(story, inputPath) {
   return changed;
 }
 
-function buildUserPrompt(story) {
+function buildUserPrompt(story, { summarySources = [] } = {}) {
   const leanComparison = usesLeanComparison(story);
   const sources = story.sources
     .map((source, index) => {
@@ -183,15 +197,18 @@ function buildUserPrompt(story) {
       return `Source ${index + 1}\nsource_name: ${sourceName}${biasLine}\nexcerpt:\n${source.excerpt}`;
     })
     .join("\n\n---\n\n");
+  const summaryMaterial = summarySources.length
+    ? `Summary material from up to eight distinct outlets. Use these descriptions, together with the three main excerpts, ONLY for what_happened and neutral_headline. Do not use these extra descriptions for whats_different, framing_strength, keywords, or the game:\n${summarySources.map((item, index) => `${index + 1}. ${item.outlet}: ${item.description}`).join("\n")}\n\n`
+    : "";
 
   if (leanComparison) {
-    return `Compare the three source excerpts below about one story. Every fact, name, title, number, and description in what_happened and whats_different must be supported by the excerpts. Do not add general-knowledge context, job titles, reactions, or analyst commentary. Call it a conflict only when sources state incompatible facts about the same thing, such as different numbers, dates, or outcomes; describe that discrepancy without choosing a side. Different focus, additional details, or different wording of the same fact are not conflicts; describe different emphasis or combine compatible facts. Write a short neutral_headline using only facts in what_happened. If the sources frame the event essentially the same way, whats_different must say plainly that coverage was largely similar and identify only supported detail differences; never invent framing. Set framing_strength to 0 for no meaningful difference, 1 for some, or 2 for clear difference. For each keywords item, prefer short verbatim terms from that source's headline when they carry the framing. Every selected term for a source must appear together in one complete source sentence of about 40 words or fewer, and must also appear verbatim in the explanation. The explanation must quote every selected term and describe only what those words emphasize; it must not mention or imply the outlet's lean, ideology, or intent. The bias_label is metadata to copy into the output, never evidence of framing.\n\n${sources}`;
+    return `${summaryMaterial}Compare the THREE MAIN SOURCE excerpts below about one story. Every fact, name, title, number, and description in what_happened must be supported by the summary material or main excerpts. Every claim in whats_different must be supported by ONLY the three main excerpts. what_happened may be 3-6 sentences when facts support that length; never pad. Do not add general-knowledge context, job titles, reactions, or analyst commentary. Call it a conflict only when sources state incompatible facts about the same thing, such as different numbers, dates, or outcomes; describe that discrepancy without choosing a side. Different focus, additional details, or different wording of the same fact are not conflicts; describe different emphasis or combine compatible facts. Write a short neutral_headline using only facts in what_happened. If the sources frame the event essentially the same way, whats_different must say plainly that coverage was largely similar and identify only supported detail differences; never invent framing. Set framing_strength to 0 for no meaningful difference, 1 for some, or 2 for clear difference. For each keywords item, prefer short verbatim terms from that source's headline when they carry the framing. Every selected term for a source must appear together in one complete source sentence of about 40 words or fewer, and must also appear verbatim in the explanation. The explanation must quote every selected term and describe only what those words emphasize; it must not mention or imply the outlet's lean, ideology, or intent. The bias_label is metadata to copy into the output, never evidence of framing.\n\n${sources}`;
   }
 
-  return `Every fact, name, title, number, and description in what_happened must be supported by the supplied excerpts. Do not add context from general knowledge, job titles, reactions, or analyst commentary. Call it a conflict only when sources state incompatible facts about the same thing, such as different numbers, dates, or outcomes; describe that discrepancy without choosing a side. Different focus, additional details, or different wording of the same fact are not conflicts; combine compatible facts. Write a short neutral_headline using only facts in what_happened.\n\n${sources}`;
+  return `${summaryMaterial}Every fact, name, title, number, and description in what_happened must be supported by the supplied summary material or main excerpts. It may be 3-6 sentences when facts support that length; never pad. Do not add context from general knowledge, job titles, reactions, or analyst commentary. Call it a conflict only when sources state incompatible facts about the same thing, such as different numbers, dates, or outcomes; describe that discrepancy without choosing a side. Different focus, additional details, or different wording of the same fact are not conflicts; combine compatible facts. Write a short neutral_headline using only facts in what_happened.\n\n${sources}`;
 }
 
-function buildRequestBody(story, { conflictReminder = false } = {}) {
+function buildRequestBody(story, { conflictReminder = false, summarySources = [] } = {}) {
   const leanComparison = usesLeanComparison(story);
   const reminder = conflictReminder
     ? "\n\nREGENERATION CHECK: The previous draft used conflict wording. Only call sources conflicting or contradictory if they give incompatible numbers, dates, or outcomes for the same thing. A date and its equivalent relative time, different focus, added details, and paraphrases are compatible. Combine compatible facts or describe emphasis without conflict terminology."
@@ -200,7 +217,7 @@ function buildRequestBody(story, { conflictReminder = false } = {}) {
     system_instruction: {
       parts: [{ text: leanComparison ? SYSTEM_INSTRUCTION : SUMMARY_SYSTEM_INSTRUCTION }]
     },
-    contents: [{ role: "user", parts: [{ text: buildUserPrompt(story) + reminder }] }],
+    contents: [{ role: "user", parts: [{ text: buildUserPrompt(story, { summarySources }) + reminder }] }],
     generationConfig: {
       temperature: 0.2,
       responseMimeType: "application/json",
@@ -246,29 +263,25 @@ function validateGeneratedKeywords(generated, story) {
 }
 
 const UNSUPPORTED_CONTEXT = /\b(?:former\s+President|analysts|experts\s+say|observers)\b/giu;
-const CONFLICT_REVIEW_WORD = /\b(?:conflict(?:s|ed|ing)?|contradict\w*|sources\s+differ|differ\s+on|disagree(?:s|d|ing|ment)?|discrepanc(?:y|ies))\b/giu;
+const SUMMARY_CONFLICT_WORD = /\b(?:conflict(?:s|ed|ing)?|contradict\w*|sources\s+differ|differ\s+on|disagree(?:s|d|ing|ment)?|discrepanc(?:y|ies))\b/giu;
+const COMPARISON_CONFLICT_WORD = /\b(?:conflict|conflicting|contradict|contradictory)\b/giu;
 
 function conflictReviewFlags(generated) {
   const flags = [];
-  function visit(value, field) {
-    if (typeof value === "string") {
-      for (const match of value.matchAll(CONFLICT_REVIEW_WORD)) {
-        flags.push({ field, word: match[0].toLowerCase() });
-      }
-    } else if (Array.isArray(value)) {
-      value.forEach((item, index) => visit(item, `${field}[${index}]`));
-    } else if (value && typeof value === "object") {
-      for (const [key, item] of Object.entries(value)) visit(item, field ? `${field}.${key}` : key);
+  for (const [field, pattern] of [["what_happened", SUMMARY_CONFLICT_WORD], ["whats_different", COMPARISON_CONFLICT_WORD]]) {
+    for (const match of String(generated?.[field] ?? "").matchAll(pattern)) {
+      flags.push({ field, word: match[0].toLowerCase() });
     }
   }
-  visit(generated, "");
   return flags;
 }
 
-function validateGroundingPhrases(generated, story) {
-  const excerpts = story.sources.map((source) => source.excerpt).join(" ").toLowerCase().replace(/\s+/gu, " ");
+function validateGroundingPhrases(generated, story, { summarySources = [] } = {}) {
+  const mainExcerpts = story.sources.map((source) => source.excerpt).join(" ").toLowerCase().replace(/\s+/gu, " ");
+  const summaryExcerpts = `${mainExcerpts} ${summarySources.map((source) => source.description).join(" ")}`.toLowerCase().replace(/\s+/gu, " ");
   for (const field of ["what_happened", "whats_different", "neutral_headline"]) {
     for (const match of String(generated[field] ?? "").matchAll(UNSUPPORTED_CONTEXT)) {
+      const excerpts = field === "whats_different" ? mainExcerpts : summaryExcerpts;
       if (!excerpts.includes(match[0].toLowerCase().replace(/\s+/gu, " "))) {
         throw new Error(`unsupported context phrase in ${field}: ${match[0]}`);
       }
@@ -276,7 +289,7 @@ function validateGroundingPhrases(generated, story) {
   }
 }
 
-function extractGenerated(payload, story) {
+function extractGenerated(payload, story, options = {}) {
   const text = payload.candidates?.[0]?.content?.parts
     ?.map((part) => part.text || "")
     .join("")
@@ -299,7 +312,7 @@ function extractGenerated(payload, story) {
   }
 
   if (!usesLeanComparison(story)) {
-    validateGroundingPhrases(generated, story);
+    validateGroundingPhrases(generated, story, options);
     return { what_happened: generated.what_happened, neutral_headline: generated.neutral_headline.trim() };
   }
 
@@ -313,7 +326,7 @@ function extractGenerated(payload, story) {
   if (generated.framing_strength === 0 && !/\b(?:similar|alike|same|no (?:clear|meaningful) difference|little difference)\b/iu.test(generated.whats_different)) {
     throw new Error("framing_strength 0 must plainly say coverage is similar");
   }
-  validateGroundingPhrases(generated, story);
+  validateGroundingPhrases(generated, story, options);
   validateGeneratedKeywords(generated, story);
   return {
     what_happened: generated.what_happened,
@@ -335,7 +348,7 @@ function applyFramingStrength(story, strength) {
 
 async function generateStory(story, apiKey, chain, onAttempt, options) {
   const result = await generateWithFallback(buildRequestBody(story, options), apiKey, chain, {
-    validatePayload: (payload) => extractGenerated(payload, story),
+    validatePayload: (payload) => extractGenerated(payload, story, options),
     onAttempt: ({ model, attempt, status }) => {
       console.log(`  Gemini model=${model} attempt=${attempt} status=${status}`);
       onAttempt?.();

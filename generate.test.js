@@ -141,23 +141,39 @@ test("generation mode and schema branch on lean_comparison", () => {
 
 });
 
-test("conflict language is flagged in generated fields, not source excerpts", () => {
+test("richer summary uses extra descriptions while comparison and keywords remain on three main excerpts", () => {
+  const news = { ...STORY, lean_comparison: true };
+  const summarySources = [{ outlet: "Extra Outlet", description: "Observers discussed the hearing." }];
+  const prompt = buildUserPrompt(news, { summarySources });
+  assert.match(prompt, /Extra Outlet: Observers discussed the hearing/);
+  assert.match(prompt, /ONLY the three main excerpts/);
+  assert.doesNotThrow(() => validateGroundingPhrases({ what_happened: "Observers discussed the hearing." }, news, { summarySources }));
+  assert.throws(() => validateGroundingPhrases({ whats_different: "Observers discussed the hearing." }, news, { summarySources }), /whats_different/);
+  const body = buildRequestBody(news, { summarySources });
+  assert.match(body.contents[0].parts[0].text, /Extra Outlet/);
+});
+
+test("conflict wording flags apply by generated field, not to game explanations", () => {
   assert.deepEqual(conflictReviewFlags({ what_happened: "The numbers conflict.", whats_different: "The accounts are conflicting and contradict one another.",
     keywords: [{ explanation: "A contradiction is noted." }] }), [
     { field: "what_happened", word: "conflict" },
     { field: "whats_different", word: "conflicting" },
-    { field: "whats_different", word: "contradict" },
-    { field: "keywords[0].explanation", word: "contradiction" }
+    { field: "whats_different", word: "contradict" }
   ]);
   assert.deepEqual(conflictReviewFlags({ what_happened: "The outlets emphasized different details." }), []);
   assert.deepEqual(conflictReviewFlags({ what_happened: "The sources differ in focus; outlets differ on the date.",
     whats_different: "They disagree about a discrepancy, and later disagreed." }), [
     { field: "what_happened", word: "sources differ" },
-    { field: "what_happened", word: "differ on" },
-    { field: "whats_different", word: "disagree" },
-    { field: "whats_different", word: "discrepancy" },
-    { field: "whats_different", word: "disagreed" }
+    { field: "what_happened", word: "differ on" }
   ]);
+  assert.deepEqual(conflictReviewFlags({ whats_different: "The sources differ in focus." }), []);
+  assert.deepEqual(conflictReviewFlags({ whats_different: "The accounts are contradictory, not a conflict." }), [
+    { field: "whats_different", word: "contradictory" }, { field: "whats_different", word: "conflict" }
+  ]);
+  // Both discarded day4 drafts recorded only "whats_different: sources differ" after regeneration.
+  for (const title of ["Jensen Huang hearing", "Hasan appeal"]) {
+    assert.deepEqual(conflictReviewFlags({ whats_different: `${title}: the sources differ in emphasis.` }), []);
+  }
 });
 
 test("framing strength is validated, legacy stories load, and only rated comparisons become game eligible", () => {

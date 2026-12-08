@@ -21,9 +21,9 @@ The difference: the wrong version states "benefits" as a topic the coverage emph
 
 Output format, follow this structure exactly:
 
-1. What happened: A concise, neutral summary (3-5 sentences) of the core facts, based on points of agreement across the provided sources.
+1. What happened: A concise, neutral summary of the core facts. Use 3-6 sentences when the source material supports that length, never pad. The summary may use the additional outlet descriptions supplied as summary material.
 
-2. What's different: A short paragraph describing only supported differences in focus, emphasis, or omission. If the excerpts frame the event essentially the same way, say plainly that coverage was largely similar and describe only the detail differences that are actually present. Never invent a contrast. Every evaluative claim must follow the attribution rule above. Do NOT include specific quoted terminology or vocabulary inside this paragraph.
+2. What's different: A short paragraph describing only differences in the three main source excerpts, never the additional summary material. If the main excerpts frame the event essentially the same way, say plainly that coverage was largely similar and describe only the detail differences that are actually present. Never invent a contrast. Every evaluative claim must follow the attribution rule above. Do NOT include specific quoted terminology or vocabulary inside this paragraph.
 
 3. Keywords used: Representative verbatim terms or phrases each source used. Prefer headline terms when they carry the framing. Explain only what the quoted words emphasize; never infer the outlet's lean or intent from them.
 
