@@ -17,7 +17,8 @@ import {
 } from "../lib/client-storage";
 import { CheckIcon, XIcon } from "./app-icons";
 import { AppHeader } from "./app-header";
-import { AllSidesAttribution } from "./allsides-attribution";
+import { LeanRatingInfo } from "./lean-rating-info";
+import { DesignDialogShell } from "./design-primitives";
 import { BadgeUnlockCelebration } from "./badge-unlock-celebration";
 import { analyticsContext, track, VisibleTimer } from "../lib/analytics";
 import { PLAY_SCORE_LINES } from "../lib/play-copy";
@@ -133,6 +134,7 @@ export function LeanGuessingGame({ cards, currentDay, preferredStoryId, mode, se
   const [phase, setPhase] = useState<RoundPhase>("guess");
   const [syncMessage, setSyncMessage] = useState<string | null>(null);
   const [bullseyeEarned, setBullseyeEarned] = useState(false);
+  const [titleOpen, setTitleOpen] = useState(false);
   const [drag, setDrag] = useState<DragState>({ active: false, x: 0, y: 0, pointerId: null });
   const dragOrigin = useRef({ x: 0, y: 0 });
   const cardElement = useRef<HTMLElement | null>(null);
@@ -538,6 +540,7 @@ export function LeanGuessingGame({ cards, currentDay, preferredStoryId, mode, se
     </article>
     {mode === "practice" ? <ul className="practice-story-breakdown" aria-label="Practice results by story">{practiceBreakdown.map((story) => <li key={story.storyId}><span>{story.headline}</span><strong>{story.correct}/{story.total}</strong></li>)}</ul> : null}
     {mode === "practice" ? <div className="practice-result-actions"><button className="primary-button" type="button" onClick={practiceAgain}>Practice again</button><button className="secondary-button" type="button" onClick={finishRound}>Done</button></div> : <div className="practice-result-actions"><button className="primary-button" type="button" disabled={!hasAnotherScoredStory} onClick={() => startNextRound("scored")}>Another story</button><button className="secondary-button" type="button" onClick={() => startNextRound("practice")}>Practice</button></div>}
+    <LeanRatingInfo dark />
     {mode === "scored" && bullseyeEarned ? <BadgeUnlockCelebration badgeId="sharp_eye" onDismiss={() => setBullseyeEarned(false)} /> : null}
   </section>;
   if (!current) return null;
@@ -562,7 +565,7 @@ export function LeanGuessingGame({ cards, currentDay, preferredStoryId, mode, se
     </div>
 
     <header className="story-pair-header">
-      <h1>{current.headline}</h1>
+      <h1><button type="button" className="round-story-title" onClick={() => setTitleOpen(true)} aria-label={`Show full story title: ${current.headline}`}>{current.headline}</button></h1>
     </header>
 
     <div className="swipe-stage" data-revealed={revealed}>
@@ -576,7 +579,6 @@ export function LeanGuessingGame({ cards, currentDay, preferredStoryId, mode, se
         <blockquote className="swipe-card-excerpt">{revealed ? <HighlightedPassage text={passage} terms={current.terms} startDelay={attempt?.is_correct ? 520 : 260} /> : passage}</blockquote>
         {revealed && attempt ? <div className="swipe-card-reveal">
           <p className="swipe-card-explanation">{explanationFor(current)}</p>
-          <AllSidesAttribution className="swipe-card-attribution" />
         </div> : null}
       </article>
     </div>
@@ -586,7 +588,11 @@ export function LeanGuessingGame({ cards, currentDay, preferredStoryId, mode, se
         {(["left", "center", "right"] as Lean[]).map((lean) => <button key={lean} type="button" data-lean={lean} onClick={(event) => choose(lean, event.detail === 0 ? "keyboard" : "tap")}>{titleCase(lean)}</button>)}
       </div> : autoAdvancing ? <p className="game-auto-advance" role="status">{currentIndex === segment.end ? "Preparing answers" : "Next excerpt"}</p> : <button className="primary-button round-next-button" type="button" onClick={advance}>{actionLabel}</button>}
       {syncMessage ? <p className="game-sync-note" role="status">{syncMessage}</p> : null}
+      {revealed ? <LeanRatingInfo /> : null}
     </div>
+    {titleOpen ? <DesignDialogShell labelId="round-title-sheet-heading" onDismiss={() => setTitleOpen(false)}>
+      <div className="round-title-sheet"><button type="button" aria-label="Close full story title" onClick={() => setTitleOpen(false)}>×</button><h2 id="round-title-sheet-heading">{current.headline}</h2></div>
+    </DesignDialogShell> : null}
     {mode === "scored" && bullseyeEarned ? <BadgeUnlockCelebration badgeId="sharp_eye" onDismiss={() => setBullseyeEarned(false)} /> : null}
   </section>;
 }

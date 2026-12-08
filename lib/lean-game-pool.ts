@@ -1,6 +1,7 @@
 import { resolveGameContent, type GameContentIssue } from "./game-content";
 import { isGameStoryEligible, publishedGameEntries, qualifyingStoryExcerpts } from "./lean-game-pool-rules";
 import { getAllStories } from "./stories";
+import { gameCardPassage, gamePassageQuality, gameStoryTitle } from "./lean-game-presentation";
 
 export type Lean = "left" | "center" | "right";
 
@@ -20,7 +21,7 @@ export type LeanGameCard = {
 
 export type LeanGamePoolIssue = {
   id: string;
-  issue: GameContentIssue | "missing-source-id";
+  issue: GameContentIssue | "missing-source-id" | "too-short" | "unclear-subject" | "missing-clue";
 };
 
 export function cardsForGameStory(entry: Awaited<ReturnType<typeof getAllStories>>[number], logIssues = true) {
@@ -51,16 +52,24 @@ export function cardsForGameStory(entry: Awaited<ReturnType<typeof getAllStories
       return [];
     }
 
+    const passage = gameCardPassage(source, result.gameExcerpt);
+    const qualityIssue = gamePassageQuality(passage, result.terms);
+    if (qualityIssue) {
+      issues.push({ id, issue: qualityIssue });
+      if (logIssues) console.warn(`[lean-game] Excluding ${id}: ${qualityIssue}.`);
+      return [];
+    }
+
     return [{
       day: entry.day,
       storyId: entry.story.id,
       category: entry.story.category,
       sourceId: source.source_id,
-      headline: entry.story.headline,
+      headline: gameStoryTitle(entry.story.generated?.neutral_headline, entry.story.headline),
       outlet: source.outlet,
       biasLabel: bias,
       excerpt: source.excerpt,
-      gameExcerpt: result.gameExcerpt,
+      gameExcerpt: passage,
       explanation: result.explanation,
       terms: result.terms
     } satisfies LeanGameCard];
@@ -68,7 +77,8 @@ export function cardsForGameStory(entry: Awaited<ReturnType<typeof getAllStories
 
   const uniqueCards = new Set(cards.map((card) => card.sourceId)).size === cards.length &&
     new Set(cards.map((card) => card.outlet.trim().toLowerCase())).size === cards.length;
-  return { cards: uniqueCards ? qualifyingStoryExcerpts(cards) : [], issues };
+  const hasUnclearPassage = issues.some(({ issue }) => issue === "too-short" || issue === "unclear-subject" || issue === "missing-clue");
+  return { cards: uniqueCards && !hasUnclearPassage ? qualifyingStoryExcerpts(cards) : [], issues };
 }
 
 const loggedPoolCounts = new Set<string>();

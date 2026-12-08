@@ -15,6 +15,7 @@ export type StorySource = {
   excerpt: string;
   url?: string;
   game_snippet?: string;
+  feed_provenance?: { url: string; published?: string; retrieved?: string };
 };
 
 export type GeneratedContent = {

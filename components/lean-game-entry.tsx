@@ -8,6 +8,7 @@ import { normalizeGameTopics, scopeGameStories, topicFallbackNotice } from "../l
 import type { TopicValue } from "../lib/topics";
 import { GameEntryShell } from "./game-entry-shell";
 import { SpotLeanPreview } from "./spot-lean-preview";
+import { LeanRatingInfo } from "./lean-rating-info";
 import { track } from "../lib/analytics";
 
 type ScoredAttempt = {
@@ -118,7 +119,7 @@ export function LeanGameEntry({ stories, preferredStoryId, dayOverride }: {
       <p className="lean-stories-remaining">{remaining === null ? "Checking new stories…" : remaining === 1 ? "1 new story left" : `${remaining} new stories left`}</p>
       <Link className="lean-practice-link" href={practiceHref}>Just practicing? Try an unscored round.</Link>
     </div>;
-  return <GameEntryShell
+  return <><GameEntryShell
     title="Spot the Lean"
     hook="Read the excerpts, guess the outlet's lean, then see what gave it away."
     stats={stats}
@@ -129,5 +130,5 @@ export function LeanGameEntry({ stories, preferredStoryId, dayOverride }: {
       { label: "Swipe or tap Left, Center or Right", cues: <span className="lean-direction-cues" aria-hidden="true"><span>← Left</span><span>↑ Center</span><span>Right →</span></span> },
       { label: "See which outlets they were and what gave them away" }
     ]}
-  />;
+  /><div className="lean-entry-rating"><LeanRatingInfo /></div></>;
 }

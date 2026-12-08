@@ -1,0 +1,10 @@
+.trigger { min-height: 44px; padding: 7px 0; display: inline-flex; align-items: center; gap: 8px; border: 0; background: transparent; color: var(--candor-ink); font: 700 14px var(--candor-font); text-align: left; cursor: pointer; }
+.trigger.dark { color: var(--candor-card); }
+.trigger:focus-visible, .close:focus-visible, .sheet a:focus-visible { outline: 3px solid currentColor; outline-offset: 3px; }
+.question { width: 20px; height: 20px; display: inline-grid; place-items: center; border: 2px solid currentColor; border-radius: 50%; font-size: 13px; line-height: 1; }
+.sheet { position: relative; padding: 24px 20px max(24px, env(safe-area-inset-bottom)); color: var(--candor-ink); font-family: var(--candor-font); }
+.handle { width: 40px; height: 4px; display: block; margin: -10px auto 20px; border-radius: 99px; background: var(--candor-secondary); }
+.close { position: absolute; top: 16px; right: 16px; width: 44px; height: 44px; border: 0; background: transparent; color: var(--candor-ink); font-size: 28px; cursor: pointer; }
+.sheet h2 { max-width: calc(100% - 48px); margin: 0 0 16px; font: 800 25px/1.1 var(--candor-font); }
+.sheet p { margin: 0 0 20px; font: 500 16px/1.45 var(--candor-font); }
+.sheet a { min-height: 44px; display: inline-flex; align-items: center; color: var(--candor-ink); font: 700 15px var(--candor-font); text-decoration: underline; text-underline-offset: 3px; }
