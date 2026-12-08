@@ -9,7 +9,7 @@ import { BADGE_DEFINITIONS, type BadgeId } from "../lib/badges";
 
 const BADGE_EVENT = "candor:badge-earned";
 
-export function TrackedSourceLink({ href, outlet, lean, storyId, sourceId, day, track }: {
+export function TrackedSourceLink({ href, outlet, lean, storyId, sourceId, day, track, compact = false }: {
   href: string;
   outlet: string;
   lean?: string;
@@ -17,6 +17,7 @@ export function TrackedSourceLink({ href, outlet, lean, storyId, sourceId, day, 
   sourceId: string;
   day: string;
   track: boolean;
+  compact?: boolean;
 }) {
   function recordClick() {
     if (!track) return;
@@ -34,12 +35,12 @@ export function TrackedSourceLink({ href, outlet, lean, storyId, sourceId, day, 
     }).catch((error) => console.error("Unable to record source click:", error));
   }
 
-  return <a className="source-link" href={href} target="_blank" rel="noopener noreferrer" onClick={recordClick} aria-label={`Visit ${outlet} article (opens in a new tab)`}>
+  return <a className={`source-link${compact ? " source-link-compact" : ""}`} href={href} target="_blank" rel="noopener noreferrer" onClick={recordClick} aria-label={`Visit ${outlet} article (opens in a new tab)`}>
     <span className="source-link-identity">
       {lean ? <span className="lean-label" data-lean={lean.toLowerCase()}>{lean}</span> : null}
       <strong>{outlet}</strong>
     </span>
-    <span className="source-link-action">Read original <ExternalIcon /></span>
+    <span className="source-link-action">{compact ? null : "Read original"} <ExternalIcon /></span>
   </a>;
 }
 

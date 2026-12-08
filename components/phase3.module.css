@@ -34,6 +34,11 @@
 .story :global(.difference-section > p) { padding-top: 14px; border-top: 1px solid var(--candor-secondary); }
 .story :global(.story-source-section) { padding: 26px 0; }
 .sourceAttribution { display: block; margin-top: 8px; font-size: 13px; line-height: 1.4; }
+.inlineOutlet { white-space: nowrap; }
+.inlineOutlet :global(.lean-label) { display: inline-block; vertical-align: baseline; color: var(--candor-ink); border: 2px solid var(--candor-ink); font-size: 0.7em; font-weight: 800; line-height: 1.2; padding: 1px 5px; border-radius: 5px; }
+.inlineOutlet :global(.lean-label[data-lean="left"]) { background: var(--candor-lean-left); }
+.inlineOutlet :global(.lean-label[data-lean="center"]) { background: var(--candor-lean-center); }
+.inlineOutlet :global(.lean-label[data-lean="right"]) { background: var(--candor-lean-right); }
 .sourceAttribution a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
 .story :global(.source-list) { display: grid; gap: 12px; }
 .story :global(.source-link) { width: calc(100% - 5px); min-height: 64px; padding: 12px 14px; display: flex; align-items: center; justify-content: space-between; gap: 14px; color: var(--candor-ink); background: var(--candor-card); border: 3px solid var(--candor-ink); border-radius: 14px; box-shadow: 5px 5px 0 var(--candor-ink); font-family: var(--candor-font); font-size: 15px; text-decoration: none; }
@@ -59,6 +64,9 @@
 .story :global(.source-disclosure summary::after) { width: 10px; height: 10px; margin-right: 5px; flex: none; content: ""; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; font-size: initial; transform: rotate(45deg); transition: transform 150ms ease; }
 .story :global(.source-disclosure[open] summary::after) { transform: rotate(225deg); }
 .story :global(.source-disclosure[open] .source-list) { padding-bottom: 20px; }
+.moreCoverage { margin-top: 20px; }
+.moreCoverage :global(.source-link-compact) { min-height: 44px; box-shadow: none; border-width: 2px; background: var(--candor-ground); }
+.moreCoverage :global(.source-link-compact .source-link-action) { margin-left: auto; }
 .story :global(.story-end-sentinel) { margin-top: 16px; }
 .story :global(.next-story-action) { max-width: 65ch; padding: 20px 0 12px; border-top: 1px solid var(--candor-secondary); }
 .story :global(.next-story-action p) { color: var(--candor-secondary); font-family: var(--candor-font); font-size: 15px; line-height: 1.4; }

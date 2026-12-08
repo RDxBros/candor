@@ -1,4 +1,5 @@
 import { notFound } from "next/navigation";
+import type { ReactNode } from "react";
 import { InfoTooltip } from "../../../components/info-tooltip";
 import { AllSidesAttribution } from "../../../components/allsides-attribution";
 import { CommentsSection } from "../../../components/comments-section";
@@ -11,6 +12,7 @@ import { resolveGameContent } from "../../../lib/game-content";
 import { minimumStoryTimeMs } from "../../../lib/reading-requirements";
 import { getStory } from "../../../lib/stories";
 import { showLeanMetadata } from "../../../lib/story-source-presentation";
+import type { MoreCoverageLink } from "../../../lib/more-coverage";
 import { parseSelectedTopics, topicLabel } from "../../../lib/topics";
 import styles from "../../../components/phase3.module.css";
 
@@ -40,6 +42,38 @@ function sourceUrl(value?: string) {
   } catch {
     return null;
   }
+}
+
+function comparisonWithLeans(text: string, sources: { outlet: string; bias_label?: string }[], showLeans: boolean): ReactNode {
+  if (!showLeans) return text;
+  const rated = sources.filter((source) => ["left", "center", "right"].includes(source.bias_label?.toLowerCase() ?? ""));
+  if (!rated.length) return text;
+  const names = rated.map((source) => source.outlet).sort((a, b) => b.length - a.length);
+  const escaped = names.map((name) => name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
+  const pattern = new RegExp(`(?<![\\p{L}\\p{N}])(${escaped.join("|")})(?![\\p{L}\\p{N}])`, "giu");
+  const parts: ReactNode[] = [];
+  let previous = 0;
+  for (const match of text.matchAll(pattern)) {
+    const index = match.index ?? 0;
+    parts.push(text.slice(previous, index));
+    const source = rated.find((item) => item.outlet.toLowerCase() === match[0].toLowerCase());
+    const label = leanLabel(source?.bias_label);
+    parts.push(<span className={styles.inlineOutlet} key={`${index}-${match[0]}`}><strong>{match[0]}</strong> <span className="lean-label" data-lean={label.toLowerCase()}>{label}</span></span>);
+    previous = index + match[0].length;
+  }
+  parts.push(text.slice(previous));
+  return parts;
+}
+
+function MoreCoverage({ links, storyId, day }: { links?: MoreCoverageLink[]; storyId: string; day: string }) {
+  if (!links?.length) return null;
+  return <details className={`source-disclosure ${styles.moreCoverage}`}>
+    <summary>More coverage ({links.length})</summary>
+    <div className="source-list">
+      {links.map((link) => <TrackedSourceLink key={link.url} href={link.url} outlet={link.outlet}
+        storyId={storyId} sourceId="" day={day} track={false} compact />)}
+    </div>
+  </details>;
 }
 
 export default async function StoryPage({ params, searchParams }: StoryPageProps) {
@@ -97,13 +131,22 @@ export default async function StoryPage({ params, searchParams }: StoryPageProps
 
         {hasWhatsDifferentSection ? (
           <>
+            <TrackedVisibleSection className="difference-section" aria-labelledby="difference-heading" storyId={story.id} sectionName="whats_different">
+              <h2 id="difference-heading">What’s different</h2>
+              {story.generated?.whats_different ? (
+                <p>{comparisonWithLeans(story.generated.whats_different, sources, showLeans)}</p>
+              ) : (
+                <p className="muted-copy">Comparison content is coming soon.</p>
+              )}
+              {showLeans ? <AllSidesAttribution className={styles.sourceAttribution} /> : null}
+            </TrackedVisibleSection>
+
             <TrackedVisibleSection className="story-source-section" aria-labelledby="sources-heading" storyId={story.id} sectionName="sources">
               <div className="sources-heading-row">
                 <h2 id="sources-heading">Sources</h2>
                 <InfoTooltip label="About source lean labels">
                   Lean labels describe each outlet’s general editorial perspective. They do not judge whether an individual report is accurate.
                   <br />
-                  {showLeans ? <AllSidesAttribution className={styles.sourceAttribution} /> : null}
                 </InfoTooltip>
               </div>
               <div className="source-list">
@@ -126,18 +169,10 @@ export default async function StoryPage({ params, searchParams }: StoryPageProps
                 })}
               </div>
             </TrackedVisibleSection>
-
-            <TrackedVisibleSection className="difference-section" aria-labelledby="difference-heading" storyId={story.id} sectionName="whats_different">
-              <h2 id="difference-heading">What’s different</h2>
-              {story.generated?.whats_different ? (
-                <p>{story.generated.whats_different}</p>
-              ) : (
-                <p className="muted-copy">Comparison content is coming soon.</p>
-              )}
-            </TrackedVisibleSection>
+            <MoreCoverage links={story.more_coverage} storyId={story.id} day={day} />
 
           </>
-        ) : story.generated?.what_happened ? (
+        ) : story.generated?.what_happened ? (<>
           <TrackedDetails className="source-disclosure" storyId={story.id} section="sources" label={`View sources (${sources.length})`}>
             <div className="source-list">
               {sources.map((source) => {
@@ -153,6 +188,8 @@ export default async function StoryPage({ params, searchParams }: StoryPageProps
               })}
             </div>
           </TrackedDetails>
+          <MoreCoverage links={story.more_coverage} storyId={story.id} day={day} />
+          </>
         ) : null}
 
         <StoryReadTracker
