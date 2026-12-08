@@ -3,8 +3,8 @@ import { test } from "node:test";
 import { mkdtemp, readFile, readdir, rm, writeFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import { parseFeed, cleanExcerpt, completeDescription, combinedExcerpt, excludedFeedItem, wireReason } from "./rss.mjs";
-import { parseGrouping, pickStories, mergeDuplicateEvents, dedupeSelectedStories, isThreeLeanPolitical, excerptMatches, copyRetained, dropInvalidStories, capGeneratedStories, writeStories } from "./core.mjs";
+import { parseFeed, cleanExcerpt, completeDescription, combinedExcerpt, excludedFeedItem, wireReason, nonEnglishReason, fetchOutlet } from "./rss.mjs";
+import { parseGrouping, pickStories, mergeDuplicateEvents, dedupeSelectedStories, isThreeLeanPolitical, excerptMatches, copyRetained, dropInvalidStories, capGeneratedStories, writeStories, buildStory } from "./core.mjs";
 import { collectFeeds, groupWithGemini, groupBatches, splitGroupingBatch, batchForItem, runDryRun } from "./run.mjs";
 
 const NOW = new Date("2026-12-03T18:00:00.000Z");
@@ -15,7 +15,8 @@ function article(id, category, lean, outlet, title = "Senate passes budget plan 
 }
 function group(category, item_ids, us_political = false) {
   return { category, event_description: "One specific event reported by multiple outlets", us_political,
-    us_political_reason: us_political ? "It concerns a US government decision." : "It is outside US politics.", item_ids };
+    us_political_reason: us_political ? "It concerns a US government decision." : "It is outside US politics.",
+    news_focus: us_political ? "us_political" : "other", main_subject: "", item_ids };
 }
 
 test("RSS fixture uses description text, recent dates, and canonical URLs", () => {
@@ -26,6 +27,24 @@ test("RSS fixture uses description text, recent dates, and canonical URLs", () =
   assert.equal(items[0].description, "A new chip was announced today.");
   assert.equal(items[0].excerpt, "New chip announced. A new chip was announced today.");
   assert.equal(items[0].url, "https://example.org/chip");
+});
+
+test("feed and item language, URL, and title wording remove non-English items with a count", async () => {
+  assert.equal(nonEnglishReason("Colton Herta se aleja de Cadillac", "https://sports.example.org/story", "en-US"), "non-English title wording");
+  assert.equal(nonEnglishReason("Isack Hadjar logró en Abu Dhabi su primera pole", "https://sports.example.org/story"), "non-English title wording");
+  assert.equal(nonEnglishReason("Hadjar secures pole", "https://espndeportes.espn.com/story"), "non-English URL");
+  assert.equal(nonEnglishReason("A match is played", "https://sports.example.org/deportes/story"), "non-English URL");
+  assert.equal(nonEnglishReason("World leaders meet", "https://example.org/world", "es"), "declared language es");
+  assert.equal(nonEnglishReason("José Ramírez hits a home run", "https://example.org/baseball", "en-US"), null);
+  const outlet = { id: "fixture", name: "Fixture", category: "sports_&_gaming", tier: "primary", candor_label: null, rating_verified_by_human: false,
+    feed_url: "https://feeds.example/sports" };
+  const item = (title, url, language = "") => `<item><title>${title}</title><description>A complete report about the event.</description><link>${url}</link><pubDate>Thu, 03 Dec 2026 12:00:00 GMT</pubDate>${language ? `<dc:language>${language}</dc:language>` : ""}</item>`;
+  const xml = `<rss><channel><language>en-US</language>${item("José Ramírez hits a home run", "https://example.org/english")}${item("Colton Herta se aleja de Cadillac", "https://example.org/spanish")}${item("World leaders meet", "https://example.org/item-es", "es")}</channel></rss>`;
+  const result = await fetchOutlet(outlet, { now: NOW, fetchImpl: async () => new Response(xml) });
+  assert.equal(result.items.length, 1);
+  assert.equal(result.nonEnglishDropped, 2);
+  const foreign = parseFeed(`<rss><channel><language>fr</language>${item("World leaders meet", "https://example.org/french")}</channel></rss>`, outlet, NOW.toISOString(), NOW);
+  assert.equal(foreign.length, 0);
 });
 
 test("wire credits and URL slugs remove lean eligibility without removing the source", () => {
@@ -122,6 +141,60 @@ test("two feeds per outlet are deduplicated by canonical URL and include 47-hour
   assert.equal(calls.length, 2);
   assert.equal(result.items.length, 1);
   assert.equal(result.items[0].url, "https://example.org/story");
+});
+
+test("world feed is fetched under the same outlet and deduplicated with its other feeds", async () => {
+  const outlet = { id: "bbc", name: "BBC News", category: "news_&_society", tier: "primary", candor_label: "center",
+    rating_verified_by_human: true, feed_url: "https://feeds.example/news", second_feed_url: "https://feeds.example/politics",
+    world_feed_url: "https://feeds.example/world" };
+  const feed = `<rss><channel><item><title>World event</title><description>World event details.</description><link>https://example.org/world?utm_source=rss</link><pubDate>Thu, 03 Dec 2026 12:00:00 GMT</pubDate></item></channel></rss>`;
+  const calls = [];
+  const result = await collectFeeds([outlet], { now: NOW, fetchImpl: async (url) => { calls.push(url); return new Response(feed); } });
+  assert.deepEqual(calls, [outlet.feed_url, outlet.second_feed_url, outlet.world_feed_url]);
+  assert.equal(result.items.length, 1);
+  assert.equal(result.items[0].lean, "center");
+});
+
+test("News cap, political cap, alternative story, and main-subject limit", () => {
+  const cluster = (number, focus, subject, coverage = 3) => ({ category: "news_&_society", clusterIndex: number,
+    eventDescription: `Event ${number}`, usPolitical: focus === "us_political", newsFocus: focus, mainSubject: subject,
+    articles: Array.from({ length: coverage }, (_, index) => article(`n${number}-${index}`, "news_&_society",
+      focus === "us_political" ? ["left", "center", "right"][index] : null, `Outlet ${number}-${index}`)) });
+  const groups = [cluster(1, "us_political", "President A"), cluster(2, "us_political", "President A"),
+    cluster(3, "us_political", "President A"), cluster(4, "us_political", "Congress"),
+    cluster(5, "us_political", "Senate"), cluster(6, "international", ""),
+    cluster(7, "society", ""), cluster(8, "other", "")];
+  const { chosen, dropped } = pickStories(groups, groups.flatMap((entry) => entry.articles));
+  const news = chosen.filter((entry) => entry.story.topics[0] === "news_&_society");
+  assert.equal(news.length, 5);
+  assert.equal(news.filter((entry) => entry.cluster.usPolitical).length, 3);
+  assert.ok(news.some((entry) => entry.cluster.newsFocus === "international"));
+  assert.ok(news.some((entry) => entry.cluster.newsFocus === "society"));
+  assert.equal(news.filter((entry) => entry.cluster.mainSubject === "President A").length, 2);
+  assert.ok(dropped.some((entry) => entry.reason?.includes("two News stories already feature President A")));
+  assert.ok(dropped.some((entry) => entry.reason === "three US-political stories already selected"));
+});
+
+test("category screen rejects sports-only incidents from News and government pardons from Culture", () => {
+  const sportsDispute = { category: "news_&_society", newsFocus: "society", usPolitical: false,
+    eventDescription: "Florida basketball player addresses altercation with teammates",
+    articles: [article("sports-a", "sports_&_gaming", null, "Sports A"), article("news-a", "news_&_society", null, "News A")] };
+  const pardon = { category: "culture_&_entertainment", eventDescription: "President grants pardon to jazz singer",
+    articles: [article("culture-a", "culture_&_entertainment", null, "Culture A"), article("news-b", "news_&_society", null, "News B")] };
+  const { chosen, dropped } = pickStories([sportsDispute, pardon], [...sportsDispute.articles, ...pardon.articles]);
+  assert.equal(chosen.length, 0);
+  assert.deepEqual(dropped.map((entry) => entry.reason), ["sports-specific event assigned to News", "government action assigned to Culture"]);
+});
+
+test("summary receives at most eight outlet descriptions while extra links stay outside the three game sources", () => {
+  const articles = Array.from({ length: 10 }, (_, index) => article(`coverage-${index}`, "news_&_society", null, `Outlet ${index}`));
+  const { story, summarySources } = buildStory({ category: "news_&_society", usPolitical: false,
+    eventDescription: "One covered event", articles });
+  assert.equal(story.sources.length, 3);
+  assert.equal(summarySources.length, 8);
+  assert.equal(story.more_coverage.length, 5);
+  assert.ok(story.more_coverage.every((link) => !story.sources.some((source) => source.url === link.url)));
+  assert.ok(summarySources.every((source) => source.description));
 });
 
 test("political News prefers three verified leans, with two-outlet fallback; other News uses two outlets", () => {
@@ -250,6 +323,22 @@ test("selected stories sharing a source URL merge across categories even with di
   assert.equal(result.chosen.length, 1);
   assert.equal(result.chosen[0].story.topics[0], "news_&_society");
   assert.equal(result.merges[0].reason, "shared source URL");
+});
+
+test("same-category Hadjar pole stories merge despite distinct source URLs", () => {
+  const pole = { clusterIndex: 1, category: "sports_&_gaming", usPolitical: false,
+    eventDescription: "Isack Hadjar secures his first career Formula 1 pole position at the Abu Dhabi Grand Prix",
+    articles: [article("hadjar-bbc", "sports_&_gaming", null, "BBC Sport", "Hadjar takes maiden F1 pole in Abu Dhabi"),
+      article("hadjar-sky", "sports_&_gaming", null, "Sky Sports", "Hadjar claims maiden F1 pole at Abu Dhabi GP")] };
+  const reaction = { clusterIndex: 2, category: "sports_&_gaming", usPolitical: false,
+    eventDescription: "Lewis Hamilton comments on Isack Hadjar taking pole position at the Abu Dhabi Grand Prix",
+    articles: [article("hadjar-yahoo", "sports_&_gaming", null, "Yahoo Sports", "Hamilton ecstatic for Hadjar after Abu Dhabi pole"),
+      article("hadjar-bbc-reaction", "sports_&_gaming", null, "BBC Sport", "Hamilton ecstatic for Hadjar after Abu Dhabi pole")] };
+  const { chosen } = pickStories([pole, reaction], [...pole.articles, ...reaction.articles], { noCap: true, reserveUrls: false });
+  const result = dedupeSelectedStories(chosen);
+  assert.equal(result.chosen.length, 1);
+  assert.equal(result.chosen[0].cluster.clusterIndex, 1);
+  assert.equal(result.merges[0].reason, "matching event key terms");
 });
 
 test("batch assignment uses feed section and event keywords", async () => {
@@ -424,6 +513,7 @@ test("fixture-only dry run writes locally, retains old stories, and makes a repo
     assert.match(report, /## Conflict wording retries[\s\S]*cleared on one regeneration/);
     assert.match(report, /Story candidates tried: 1; generation calls including conflict retries: 2; Gemini HTTP attempts including model retries: 2/);
     assert.match(report, /Neutral headline: Senate passes budget plan/);
+    assert.match(report, /## Non-English feed items removed[\s\S]*\| Left \| 0 \|/);
     assert.ok((await readdir(path.join(result.dayFolder, "life_&_wellness"))).length > 0);
   } finally { await rm(temp, { recursive: true, force: true }); }
 });

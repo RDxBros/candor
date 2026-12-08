@@ -64,7 +64,7 @@ function selectedStoryEventMatch(left, right) {
   if (right.story.sources.some((source) => urls.has(source.url))) return "shared source URL";
   const descriptions = selectedEventOverlap(left.cluster?.eventDescription ?? left.story.headline,
     right.cluster?.eventDescription ?? right.story.headline);
-  if (descriptions.shared >= 4 && descriptions.ratio >= 0.65) return "matching event key terms";
+  if (descriptions.shared >= 5 && descriptions.ratio >= 0.6) return "matching event key terms";
   const headlines = selectedEventOverlap(left.story.headline, right.story.headline);
   if (headlines.shared >= 4 && headlines.ratio >= 0.75) return "matching headline key terms";
   return null;
@@ -84,8 +84,7 @@ export function dedupeSelectedStories(chosen) {
   const kept = [];
   const merges = [];
   for (const candidate of chosen) {
-    const index = kept.findIndex((other) => other.story.topics[0] !== candidate.story.topics[0] &&
-      selectedStoryEventMatch(other, candidate));
+    const index = kept.findIndex((other) => selectedStoryEventMatch(other, candidate));
     if (index < 0) { kept.push(candidate); continue; }
     const previous = kept[index];
     const reason = selectedStoryEventMatch(previous, candidate);
@@ -149,12 +148,15 @@ export function parseGrouping(raw, items, { onDropped } = {}) {
   for (const [index, cluster] of raw.clusters.entries()) {
     let reason = null;
     if (!cluster || typeof cluster !== "object" || Array.isArray(cluster) ||
-      Object.keys(cluster).some((key) => !["category", "event_description", "us_political", "us_political_reason", "item_ids"].includes(key)) ||
+      Object.keys(cluster).some((key) => !["category", "event_description", "us_political", "us_political_reason", "news_focus", "main_subject", "item_ids"].includes(key)) ||
       !CATEGORIES.includes(cluster.category) ||
       typeof cluster.event_description !== "string" || !cluster.event_description.trim() || /[\r\n]/u.test(cluster.event_description) ||
       typeof cluster.us_political !== "boolean" ||
       typeof cluster.us_political_reason !== "string" || /[\r\n]/u.test(cluster.us_political_reason) ||
       (cluster.us_political && !cluster.us_political_reason.trim()) ||
+      !["us_political", "international", "society", "other"].includes(cluster.news_focus) ||
+      typeof cluster.main_subject !== "string" || /[\r\n]/u.test(cluster.main_subject) ||
+      (cluster.category === "news_&_society" && cluster.us_political !== (cluster.news_focus === "us_political")) ||
       !Array.isArray(cluster.item_ids) ||
       cluster.item_ids.length < 2 || cluster.item_ids.some((id) => typeof id !== "string" || !byId.has(id) || seen.has(id))) {
       reason = "invalid IDs or cluster shape";
@@ -170,6 +172,7 @@ export function parseGrouping(raw, items, { onDropped } = {}) {
     for (const id of cluster.item_ids) seen.add(id);
     accepted.push({ clusterIndex: index + 1, category: cluster.category, eventDescription: cluster.event_description.trim(),
       usPolitical: cluster.us_political, usPoliticalReason: cluster.us_political_reason.trim(),
+      newsFocus: cluster.news_focus, mainSubject: cluster.main_subject.trim(),
       articles: oneArticlePerOutlet(articles, cluster.event_description) });
   }
   return accepted;
@@ -178,6 +181,18 @@ export function parseGrouping(raw, items, { onDropped } = {}) {
 export function checkCluster(cluster) {
   const distinctOutlets = new Set(cluster.articles.map((item) => item.outlet_id));
   if (distinctOutlets.size < 2) return "fewer than two distinct outlets";
+  const event = cluster.eventDescription ?? "";
+  if (cluster.category === "news_&_society" && cluster.newsFocus === "society" &&
+    cluster.articles.some((item) => item.category === "sports_&_gaming") &&
+    /\b(?:basketball|football|baseball|soccer|hockey|golf|tennis|formula 1|player|teammates?)\b/iu.test(event) &&
+    !/\b(?:law|legislation|policy|public health|education|school|court|criminal charges)\b/iu.test(event)) {
+    return "sports-specific event assigned to News";
+  }
+  if (cluster.category === "culture_&_entertainment" &&
+    /\b(?:president|government|federal|congress|court)\b/iu.test(event) &&
+    /\b(?:pardon|executive order|law|vote|ruling|sentence)\b/iu.test(event)) {
+    return "government action assigned to Culture";
+  }
   const times = cluster.articles.map((item) => Date.parse(item.published));
   if (times.some((time) => !Number.isFinite(time)) || Math.max(...times) - Math.min(...times) > 48 * 60 * 60_000) {
     return "articles are too far apart in time";
@@ -215,20 +230,54 @@ function pickArticles(cluster) {
 
 export function buildStory(cluster) {
   const articles = pickArticles(cluster);
+  const selectedUrls = new Set(articles.map((article) => article.url));
+  const extraArticles = cluster.articles.filter((article) => {
+    if (selectedUrls.has(article.url) || !article.description?.trim()) return false;
+    try { return new URL(article.url).protocol === "https:"; } catch { return false; }
+  }).sort((a, b) => b.description.length - a.description.length || Date.parse(b.published) - Date.parse(a.published));
+  const summaryArticles = [...articles];
+  for (const article of extraArticles) {
+    if (summaryArticles.length >= 8) break;
+    if (!summaryArticles.some((item) => item.url === article.url || item.outlet_id === article.outlet_id)) summaryArticles.push(article);
+  }
+  const moreCoverage = summaryArticles.slice(articles.length, articles.length + 6);
   const id = `feed-${digest(articles.map((article) => article.url).sort().join("|" )).slice(0, 16)}`;
   const newest = articles.reduce((a, b) => Date.parse(a.published) >= Date.parse(b.published) ? a : b);
   const story = {
     id, date: newest.published.slice(0, 10), topics: [cluster.category], headline: newest.title,
+    ...(cluster.category === "news_&_society" ? { coverage_count: cluster.articles.length } : {}),
     sources: articles.map((article) => ({
       outlet: article.outlet, excerpt: article.excerpt ?? combinedExcerpt(article.title, article.description), url: article.url,
       source_id: stableUuid(`${id}|${article.outlet_id}|${article.url}`),
       ...(isThreeLeanPolitical(cluster) ? { bias_label: article.lean } : {}),
       feed_provenance: { url: article.url, published: article.published, retrieved: article.retrieved }
     })),
+    ...(moreCoverage.length ? { more_coverage: moreCoverage.map((article) => ({ outlet: article.outlet, url: article.url })) } : {}),
     lean_comparison: isThreeLeanPolitical(cluster),
     ...(cluster.category === "news_&_society" ? { game_eligible: false } : {})
   };
-  return { story, articles, cluster };
+  return { story, articles, cluster, summarySources: summaryArticles.map((article) => ({
+    outlet: article.outlet, url: article.url, description: article.description ?? ""
+  })) };
+}
+
+export function storyLimit(category) {
+  return category === "sports_&_gaming" || category === "news_&_society" ? 5 : 3;
+}
+
+export function newsBalanceReason(cluster, selected) {
+  if (cluster.category !== "news_&_society") return null;
+  const news = selected.filter((candidate) => candidate.story.topics[0] === "news_&_society");
+  const subject = cluster.mainSubject?.trim().toLocaleLowerCase("en-US");
+  if (subject && news.filter((candidate) => candidate.cluster.mainSubject?.trim().toLocaleLowerCase("en-US") === subject).length >= 2) {
+    return `two News stories already feature ${cluster.mainSubject}`;
+  }
+  if (cluster.usPolitical && news.filter((candidate) => candidate.cluster.usPolitical).length >= 3) return "three US-political stories already selected";
+  return null;
+}
+
+export function isNewsAlternative(cluster) {
+  return cluster.category === "news_&_society" && ["international", "society"].includes(cluster.newsFocus);
 }
 
 export function pickStories(clusters, items, { noCap = false, reserveUrls = true } = {}) {
@@ -236,7 +285,8 @@ export function pickStories(clusters, items, { noCap = false, reserveUrls = true
   const seenUrls = new Set();
   for (const category of CATEGORIES) {
     const ranked = clusters.filter((cluster) => cluster.category === category)
-      .sort((a, b) => (category === "news_&_society" ? Number(isThreeLeanPolitical(b)) - Number(isThreeLeanPolitical(a)) : 0) ||
+      .sort((a, b) => (category === "news_&_society" ? Number(isThreeLeanPolitical(b)) - Number(isThreeLeanPolitical(a)) ||
+        Number(isNewsAlternative(b)) - Number(isNewsAlternative(a)) : 0) ||
         b.articles.length - a.articles.length ||
         Math.max(...b.articles.map((article) => Date.parse(article.published))) -
         Math.max(...a.articles.map((article) => Date.parse(article.published))));
@@ -244,8 +294,10 @@ export function pickStories(clusters, items, { noCap = false, reserveUrls = true
     for (const cluster of ranked) {
       const reason = checkCluster(cluster);
       if (reason) { dropped.push({ clusterIndex: cluster.clusterIndex, category, title: cluster.eventDescription, reason }); continue; }
-      const limit = category === "sports_&_gaming" ? 5 : 3;
+      const limit = storyLimit(category);
       if (!noCap && count === limit) { dropped.push({ clusterIndex: cluster.clusterIndex, category, title: cluster.eventDescription, reason: `category already has ${limit} stories` }); continue; }
+      const balanceReason = !noCap && newsBalanceReason(cluster, chosen);
+      if (balanceReason) { dropped.push({ clusterIndex: cluster.clusterIndex, category, title: cluster.eventDescription, reason: balanceReason }); continue; }
       const candidate = buildStory(cluster);
       if (reserveUrls && candidate.articles.some((article) => seenUrls.has(article.url))) {
         dropped.push({ clusterIndex: cluster.clusterIndex, category, title: cluster.eventDescription, reason: "article already used" }); continue;
@@ -362,7 +414,7 @@ export async function capGeneratedStories(kept) {
   const selected = []; const dropped = []; const counts = new Map();
   for (const candidate of kept) {
     const category = candidate.story.topics[0];
-    const limit = category === "sports_&_gaming" ? 5 : 3;
+    const limit = storyLimit(category);
     const count = counts.get(category) ?? 0;
     if (count < limit) {
       selected.push(candidate); counts.set(category, count + 1);

@@ -4,7 +4,7 @@ import { fileURLToPath } from "node:url";
 import { buildRequestBody, conflictReviewFlags, generateStoryFile } from "../generate.js";
 import { generateWithFallback, listTextModels, probeModelChain, PREFERRED_GEMINI_MODELS } from "../gemini-config.js";
 import { fetchOutlet, dedupeItems } from "./rss.mjs";
-import { CATEGORIES, RETAINED, parseGrouping, pickStories, dedupeSelectedStories, validateCandidate, mergeDuplicateEvents, copyRetained, dropInvalidStories, validateWholeFolder } from "./core.mjs";
+import { CATEGORIES, RETAINED, parseGrouping, pickStories, dedupeSelectedStories, validateCandidate, mergeDuplicateEvents, copyRetained, dropInvalidStories, validateWholeFolder, storyLimit, newsBalanceReason, isNewsAlternative } from "./core.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 
@@ -30,7 +30,7 @@ function parseArgs(argv) {
 
 export async function collectFeeds(outlets, { fetchImpl = fetch, now = new Date() } = {}) {
   const fetchFeeds = (selected) => Promise.all(selected.flatMap((outlet) =>
-    [outlet.feed_url, outlet.second_feed_url].filter(Boolean).map((feedUrl) => fetchOutlet(outlet, { fetchImpl, now, feedUrl }))));
+    [outlet.feed_url, outlet.second_feed_url, outlet.world_feed_url].filter(Boolean).map((feedUrl) => fetchOutlet(outlet, { fetchImpl, now, feedUrl }))));
   const primary = await fetchFeeds(outlets.filter((outlet) => outlet.tier === "primary"));
   const failedLeans = new Set(outlets.filter((outlet) => outlet.tier === "primary" && outlet.category === "news_&_society" &&
     !primary.some((result) => result.outlet.id === outlet.id && result.ok && result.items.length)).map((outlet) => outlet.candor_label));
@@ -51,8 +51,10 @@ const RESPONSE_SCHEMA = {
     event_description: { type: "STRING" },
     us_political: { type: "BOOLEAN" },
     us_political_reason: { type: "STRING" },
+    news_focus: { type: "STRING", enum: ["us_political", "international", "society", "other"] },
+    main_subject: { type: "STRING" },
     item_ids: { type: "ARRAY", items: { type: "STRING" } }
-  }, required: ["category", "event_description", "us_political", "us_political_reason", "item_ids"] } } }, required: ["item_tags", "clusters"]
+  }, required: ["category", "event_description", "us_political", "us_political_reason", "news_focus", "main_subject", "item_ids"] } } }, required: ["item_tags", "clusters"]
 };
 
 export async function groupWithGemini(items, apiKey, { fetchImpl = fetch, chain = PREFERRED_GEMINI_MODELS, sleep, random, maxAttempts } = {}) {
@@ -60,7 +62,7 @@ export async function groupWithGemini(items, apiKey, { fetchImpl = fetch, chain 
   if (!items.length) return { clusters: [], modelClusters: [], modelUsed: chain[0], groupingAttempts: [], usage: {} };
   const requestItems = items.map(({ id, category, outlet, title, description, published }) => ({ id, feed_section: category, outlet, title,
     description: description.slice(0, 200), published }));
-  const prompt = `For EVERY item_id, return one item_tags entry classifying the item as report (a direct, single-topic news account), opinion, analysis, or roundup (including newsletters, videos, and multi-topic summaries). Only report items may appear in clusters. When an outlet has both a direct report and a roundup about an event, choose its direct report. Group only articles about the SAME specific occurrence: the same action on the same day or its direct continuation, not merely the same subject. A reaction or later follow-up is a SEPARATE event from the original hearing, vote, game, announcement, or report. Negative examples: NSA guidance and a Bitcoin price drop are different events even if both mention cybersecurity; a player feature and the teammates' press conference are different events; a Senate hearing and a next-day presidential reaction to it are different events. Return up to 30 clusters, each with at least 2 DISTINCT OUTLETS, ordered by the number of distinct outlets (highest first). An outlet may contribute several report item IDs to one cluster; never repeat an item across clusters. Give each cluster a one-line factual event_description and exact item_ids; do not invent IDs. Assign category from the EVENT, not the outlet/feed section: outlets may count in any category. Only classify an event as technology, sports_&_gaming, culture_&_entertainment, or news_&_society if it genuinely belongs there; leave uncertain items unclustered. For news_&_society, set us_political true for US politics/government, including foreign events with a direct US political angle; otherwise false. Give a one-line us_political_reason explaining the label. For non-News events set false and a short reason. Leave uncertain event matches unclustered. Do not infer political lean.\n\n${JSON.stringify(requestItems)}`;
+  const prompt = `For EVERY item_id, return one item_tags entry classifying the item as report (a direct, single-topic news account), opinion, analysis, or roundup (including newsletters, videos, and multi-topic summaries). Only report items may appear in clusters. When an outlet has both a direct report and a roundup about an event, choose its direct report. Group only articles about the SAME specific occurrence: the same action on the same day or its direct continuation, not merely the same subject. A reaction or later follow-up is a SEPARATE event from the original hearing, vote, game, announcement, or report. Negative examples: NSA guidance and a Bitcoin price drop are different events even if both mention cybersecurity; a player feature and the teammates' press conference are different events; a Senate hearing and a next-day presidential reaction to it are different events. Return up to 30 clusters, each with at least 2 DISTINCT OUTLETS, ordered by the number of distinct outlets (highest first). An outlet may contribute several report item IDs to one cluster; never repeat an item across clusters. Give each cluster a one-line factual event_description and exact item_ids; do not invent IDs. Assign category from the EVENT, not the outlet/feed section: outlets may count in any category. Only classify an event as technology, sports_&_gaming, culture_&_entertainment, or news_&_society if it genuinely belongs there; leave uncertain items unclustered. For news_&_society, set us_political true for US politics/government, including foreign events with a direct US political angle; otherwise false. Give a one-line us_political_reason explaining the label. Set news_focus to us_political when true; otherwise international for an event principally outside the US, society for health/science/education/weather or other social issues, or other for remaining News events. For non-News use other. Set main_subject to the central person's or organization's name (use a consistent short name across events); use an empty string if no person or organization is central. For non-News use an empty string. Leave uncertain event matches unclustered. Do not infer political lean.\n\n${JSON.stringify(requestItems)}`;
   const requestBody = { contents: [{ role: "user", parts: [{ text: prompt }] }], generationConfig: {
     temperature: 0, maxOutputTokens: 16_000, responseMimeType: "application/json", responseSchema: RESPONSE_SCHEMA } };
   const attempts = [];
@@ -86,6 +88,7 @@ export async function groupWithGemini(items, apiKey, { fetchImpl = fetch, chain 
   const modelClusters = raw.clusters.map((cluster, index) => ({
     clusterIndex: index + 1, category: cluster?.category, eventDescription: cluster?.event_description,
     usPolitical: cluster?.us_political, usPoliticalReason: cluster?.us_political_reason,
+    newsFocus: cluster?.news_focus, mainSubject: cluster?.main_subject,
     articles: Array.isArray(cluster?.item_ids) ? cluster.item_ids.map((id) => byId.get(id)).filter(Boolean) : [],
     unknownIds: Array.isArray(cluster?.item_ids) ? cluster.item_ids.filter((id) => !byId.has(id)) : []
   }));
@@ -192,6 +195,10 @@ function reportMarkdown({ day, feedResults, failedLeans, items, clusters, modelC
   for (const result of [...new Map(feedResults.map((entry) => [entry.outlet.id, entry.outlet])).values()]) {
     lines.push(`- ${result.name}: ${items.filter((item) => item.outlet_id === result.id).length}`);
   }
+  lines.push("", "## Non-English feed items removed", "", "Counts include recent items rejected by language before other item filters.", "", "| Outlet | Items removed |", "| --- | ---: |");
+  for (const outlet of [...new Map(feedResults.map((entry) => [entry.outlet.id, entry.outlet])).values()]) {
+    lines.push(`| ${outlet.name} | ${feedResults.filter((entry) => entry.outlet.id === outlet.id).reduce((sum, entry) => sum + (entry.nonEnglishDropped ?? 0), 0)} |`);
+  }
   lines.push("", "## Syndicated wire items", "", "These items may be sources, but have no lean and do not satisfy a Left/Center/Right slot.", "");
   const wireItems = items.filter((item) => item.wire);
   if (!wireItems.length) lines.push("None.");
@@ -214,7 +221,7 @@ function reportMarkdown({ day, feedResults, failedLeans, items, clusters, modelC
     const used = kept.some((entry) => entry.cluster?.clusterIndex === cluster.clusterIndex);
     const status = used ? "Used" : rejected ? `Dropped: ${rejected.reason}` : "Dropped during validation";
     lines.push(`### ${cluster.clusterIndex}. ${cluster.eventDescription || "Unspecified event"}`, "",
-      `- Category: ${cluster.category}. US political: ${cluster.usPolitical ? "yes" : "no"}. Reason: ${cluster.usPoliticalReason}`,
+      `- Category: ${cluster.category}. US political: ${cluster.usPolitical ? "yes" : "no"}. News focus: ${cluster.newsFocus ?? "unclassified"}. Main subject: ${cluster.mainSubject || "none"}. Reason: ${cluster.usPoliticalReason}`,
       `- Status: ${status}.`,
       `- Outlets: ${cluster.articles.map((item) => `${item.outlet}${item.lean ? ` (${item.lean})` : " (no lean)"}`).join(", ") || "none identifiable"}.`,
       ...(cluster.unknownIds?.length ? [`- Unknown item IDs: ${cluster.unknownIds.join(", ")}.`] : []), "");
@@ -223,23 +230,35 @@ function reportMarkdown({ day, feedResults, failedLeans, items, clusters, modelC
   lines.push("## Chosen stories", "");
   for (const category of CATEGORIES) {
     const stories = kept.filter(({ story }) => story.topics[0] === category);
-    lines.push(`### ${category} (${stories.length}/${category === "sports_&_gaming" ? 5 : 3})`, "");
+    lines.push(`### ${category} (${stories.length}/${storyLimit(category)})`, "");
     if (!stories.length) lines.push("No qualifying event was generated.", "");
     for (const { story, articles, cluster, generated, generationModel } of stories) {
     lines.push(`- **${story.headline}** (${story.id}; ${story.lean_comparison ? "three-lean comparison" : "normal story"}; game eligible: ${story.game_eligible === true ? "yes" : "no"})`);
       lines.push(`  - Event: ${cluster?.eventDescription ?? "unavailable"}`);
+      if (category === "news_&_society") lines.push(`  - Coverage: ${cluster?.articles.length ?? articles.length} distinct outlets. News focus: ${cluster?.newsFocus ?? "unclassified"}. Main subject: ${cluster?.mainSubject || "none"}.`);
       lines.push(`  - Generation model: ${generationModel ?? "not recorded"}.`);
       lines.push(`  - Neutral headline: ${generated?.neutral_headline ?? "missing"}`);
       lines.push(`  - What happened: ${generated?.what_happened ?? "missing"}`);
       lines.push(`  - What's different: ${generated?.whats_different ?? "not applicable"}`);
       lines.push(`  - Framing strength: ${generated?.framing_strength ?? "not applicable"}. Game eligible: ${story.game_eligible === true ? "yes" : "no"}.`);
+      lines.push(`  - More coverage: ${story.more_coverage?.map((link) => `${link.outlet} — ${link.url}`).join("; ") || "none"}.`);
       const flags = conflictFlags.find((entry) => entry.storyId === story.id)?.flags ?? [];
-      lines.push("  - Grounding-check flags: none; generation checks passed.");
+      lines.push("  - Unsupported-context phrase check: passed (limited check; factual grounding still needs human review).");
       lines.push(`  - Conflict-language review flags: ${flags.length ? flags.map(({ field, word }) => `${field}: ${word}`).join(", ") : "none"}.`);
       for (const [index, source] of story.sources.entries()) lines.push(`  - ${source.outlet}${source.bias_label ? ` (${source.bias_label})` : ""}: **${articles[index].title}** — ${source.url}`);
     }
     lines.push("");
   }
+  const news = kept.filter(({ story }) => story.topics[0] === "news_&_society");
+  const eligibleAlternatives = clusters.filter((cluster) => isNewsAlternative(cluster) && cluster.articles.length >= 2);
+  lines.push("## News balance", "",
+    `- Published ${news.length} of at most 5 qualifying News stories; the cap is not a target. ${news.length < 5 ? "Remaining candidates did not pass selection or generation checks, or none remained." : "The cap was reached."}`,
+    `- US-political stories: ${news.filter(({ cluster }) => cluster.usPolitical).length} of at most 3.`,
+    `- International/society stories: ${news.filter(({ cluster }) => isNewsAlternative(cluster)).length}. Qualifying two-outlet candidates: ${eligibleAlternatives.length}.`,
+    `- Main-subject limit: ${dropped.filter((entry) => entry.reason?.startsWith("two News stories already feature")).length} candidates skipped.`,
+    `- US-political limit: ${dropped.filter((entry) => entry.reason === "three US-political stories already selected").length} candidates skipped.`,
+    `- Category quality check: ${dropped.filter((entry) => entry.reason === "sports-specific event assigned to News").length} sports-specific News candidates skipped.`,
+    "- News digest order: distinct-outlet coverage, highest first.", "");
   lines.push("## Retained hardcoded stories", "", ...copied.map((item) => `- ${item.category}/${item.input}: unchanged from ${item.from}`),
     "", "## Dropped candidates", "");
   if (!dropped.length) lines.push("None.");
@@ -262,7 +281,7 @@ function reportMarkdown({ day, feedResults, failedLeans, items, clusters, modelC
   }
   const promptTokens = Number(usage.promptTokenCount) || 0;
   const outputTokens = Number(usage.candidatesTokenCount) || 0;
-  const estimatedGeneratorInput = Math.ceil(kept.reduce((sum, item) => sum + JSON.stringify(buildRequestBody(item.story)).length, 0) / 4);
+  const estimatedGeneratorInput = Math.ceil(kept.reduce((sum, item) => sum + JSON.stringify(buildRequestBody(item.story, { summarySources: item.summarySources })).length, 0) / 4);
   const estimatedGeneratorOutput = Math.ceil(outputCharacters / 4);
   lines.push("", "## Model usage and cost", "",
     `- Selected grouping: ${promptTokens} input tokens, ${outputTokens} output tokens (provider-reported if returned). All attempted models are included in the cost estimate.`,
@@ -336,11 +355,12 @@ export async function runDryRun({ day, out, fetchImpl = fetch, groupFn = groupWi
   let failedCalls = 0;
   for (const candidate of chosen) {
     const category = candidate.story.topics[0];
-    const limit = category === "sports_&_gaming" ? 5 : 3;
+    const limit = storyLimit(category);
     const count = counts.get(category) ?? 0;
     const reason = count >= limit ? `category already has ${limit} generated stories`
-      : candidate.articles.some((article) => usedUrls.has(article.url)) ? "article already used by a generated story"
-        : validateCandidate(candidate.story, candidate.articles);
+      : newsBalanceReason(candidate.cluster, kept) ??
+        (candidate.articles.some((article) => usedUrls.has(article.url)) ? "article already used by a generated story"
+          : validateCandidate(candidate.story, candidate.articles));
     if (reason) {
       dropped.push({ clusterIndex: candidate.cluster?.clusterIndex, category, title: candidate.story.headline, reason });
       continue;
@@ -353,7 +373,7 @@ export async function runDryRun({ day, out, fetchImpl = fetch, groupFn = groupWi
     candidateCalls += 1;
     generationCalls += 1;
     let result;
-    try { result = await generateFn(inputPath, dayFolder, apiKey, chain, generationCalls, chosen.length); }
+    try { result = await generateFn(inputPath, dayFolder, apiKey, chain, generationCalls, chosen.length, { summarySources: candidate.summarySources }); }
     catch { result = { status: "failed", reason: "generation failed", attempts: 0 }; }
     apiAttempts += result?.attempts ?? 0;
     if (result?.status !== "generated") {
@@ -369,7 +389,7 @@ export async function runDryRun({ day, out, fetchImpl = fetch, groupFn = groupWi
     if (firstFlags.length) {
       generationCalls += 1;
       let retry;
-      try { retry = await generateFn(inputPath, dayFolder, apiKey, chain, generationCalls, chosen.length, { conflictReminder: true }); }
+      try { retry = await generateFn(inputPath, dayFolder, apiKey, chain, generationCalls, chosen.length, { conflictReminder: true, summarySources: candidate.summarySources }); }
       catch { retry = { status: "failed", reason: "regeneration failed", attempts: 0 }; }
       apiAttempts += retry?.attempts ?? 0;
       if (retry?.status !== "generated") {
