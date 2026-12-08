@@ -104,13 +104,33 @@ export function excludedFeedItem(title, url, category, description = "") {
   return null;
 }
 
-export function parseFeed(xml, outlet, retrievedAt, now = new Date()) {
+const NON_ENGLISH_SCRIPT = /[\p{Script=Arabic}\p{Script=Cyrillic}\p{Script=Devanagari}\p{Script=Han}\p{Script=Hangul}\p{Script=Hebrew}\p{Script=Hiragana}\p{Script=Katakana}]/u;
+const NON_ENGLISH_STOPWORDS = new Set("el la los las de del en para por con una uno su sus se que como tras ante pero esta este son fue sera le les des dans avec pour une est sur aux der die das und mit bei einen eine den ist do da dos das com uma foi sobre apos".split(" "));
+const NON_ENGLISH_VERBS = new Set("aleja logro puede dejo dio gano vencio confirma confirmo anuncio anuncia dice dijo sera llega llego pierde perdio firma acordo".split(" "));
+
+export function nonEnglishReason(title, url, language = "") {
+  const declared = String(language).trim().toLowerCase();
+  if (declared && !/^en(?:[-_]|$)/u.test(declared)) return `declared language ${declared}`;
+  let address;
+  try { address = new URL(url); } catch { return null; }
+  if (/espndeportes/iu.test(address.hostname) || /\/(?:deporte(?:s)?|espanol|es)(?:\/|-|$)/iu.test(address.pathname)) return "non-English URL";
+  if (NON_ENGLISH_SCRIPT.test(title)) return "non-English title script";
+  const tokens = title.toLowerCase().normalize("NFKD").replace(/\p{M}/gu, "").match(/[a-z]+/gu) ?? [];
+  const stopwords = tokens.filter((token) => NON_ENGLISH_STOPWORDS.has(token)).length;
+  if (stopwords >= 3 || (stopwords >= 2 && tokens.some((token) => NON_ENGLISH_VERBS.has(token)))) return "non-English title wording";
+  return null;
+}
+
+export function parseFeed(xml, outlet, retrievedAt, now = new Date(), stats = {}) {
   if (typeof xml !== "string" || !/<(?:rss|feed|rdf:RDF)\b/i.test(xml)) throw new Error("not an RSS or Atom feed");
   const atom = /<feed\b/i.test(xml) && !/<rss\b/i.test(xml);
   const blocks = [...xml.matchAll(atom ? /<entry\b[^>]*>([\s\S]*?)<\/entry>/gi : /<item\b[^>]*>([\s\S]*?)<\/item>/gi)];
+  const feedHeader = xml.slice(0, blocks[0]?.index ?? xml.length);
+  const feedLanguage = feedText(tag(feedHeader, "language")) || feedHeader.match(/\bxml:lang=["']([^"']+)["']/iu)?.[1] || "";
   const cutoff = now.getTime() - 48 * 60 * 60 * 1000;
   const items = [];
-  for (const [, block] of blocks.slice(0, 120)) {
+  for (const match of blocks.slice(0, 120)) {
+    const block = match[1];
     const title = feedText(tag(block, "title"));
     const description = completeDescription(feedText(atom ? tag(block, "summary") || tag(block, "content") : tag(block, "description")));
     const credit = feedText(tag(block, "dc:creator") || tag(block, "author") || tag(block, "source"));
@@ -118,6 +138,8 @@ export function parseFeed(xml, outlet, retrievedAt, now = new Date()) {
     const rawDate = feedText(atom ? tag(block, "published") || tag(block, "updated") : tag(block, "pubDate") || tag(block, "dc:date"));
     const published = Date.parse(rawDate);
     if (!url || !title || (!description && outlet.id !== "mlb") || !Number.isFinite(published) || published < cutoff || published > now.getTime() + 5 * 60_000) continue;
+    const itemLanguage = feedText(tag(block, "language") || tag(block, "dc:language")) || match[0].match(/\bxml:lang=["']([^"']+)["']/iu)?.[1] || feedLanguage;
+    if (nonEnglishReason(title, url, itemLanguage)) { stats.nonEnglishDropped = (stats.nonEnglishDropped ?? 0) + 1; continue; }
     if (excludedFeedItem(title, url, outlet.category, description)) continue;
     const wire = wireReason({ url, description, credit });
     items.push({ outlet_id: outlet.id, outlet: outlet.name, category: outlet.category, tier: outlet.tier,
@@ -137,8 +159,9 @@ export async function fetchOutlet(outlet, { fetchImpl = fetch, now = new Date(),
     if (Number.isFinite(length) && length > 3_000_000) return { outlet, feedUrl, ok: false, status: "too-large", items: [] };
     const xml = await response.text();
     if (xml.length > 3_000_000) return { outlet, feedUrl, ok: false, status: "too-large", items: [] };
-    const items = parseFeed(xml, outlet, retrievedAt, now);
-    return { outlet, feedUrl, ok: true, status: response.status, items };
+    const stats = { nonEnglishDropped: 0 };
+    const items = parseFeed(xml, outlet, retrievedAt, now, stats);
+    return { outlet, feedUrl, ok: true, status: response.status, items, nonEnglishDropped: stats.nonEnglishDropped };
   } catch { return { outlet, feedUrl, ok: false, status: "fetch-failed", items: [] }; }
 }
 
